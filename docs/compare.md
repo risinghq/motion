@@ -41,7 +41,14 @@ elements. Frame times depend on the device and on what else the page is doing,
 so run it a few times. A frame near 16.7 ms is a 60 Hz display keeping up.
 
 solid-motion runs `x` and `rotate` of an element as one Web Animations API
-transform, off the main thread ([Architecture](architecture.md)).
+transform ([Architecture](architecture.md)). The browser moves it to the
+compositor thread when it can. Otherwise it runs on the main thread, as it does
+for both libraries in headless Chromium.
+
+Unmount is the time to remove the elements. solid-motion stops each element's
+animations as it goes. `motion/react` leaves them to the garbage collector, so
+its unmount is shorter. [Profiling](profiling.md) shows where each library's
+time goes.
 
 ## What differs in the code
 

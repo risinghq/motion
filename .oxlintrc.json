@@ -20,7 +20,7 @@
       }
     },
     {
-      "files": ["**/tests/**/*.ts", "**/tests/**/*.tsx"],
+      "files": ["**/tests/**/*.ts", "**/tests/**/*.tsx", "site/perf/**/*.ts"],
       "rules": {
         "eslint/no-await-in-loop": "off"
       }

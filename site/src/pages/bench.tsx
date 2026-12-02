@@ -11,7 +11,7 @@ import {
 } from "./bench.config";
 
 type Library = "solid-motion" | "motion/react";
-type Result = Frames & { library: Library; mount: number };
+type Result = Frames & { library: Library; mount: number; unmount: number };
 
 const sampleMs = 2000;
 const restMs = 400;
@@ -51,12 +51,26 @@ async function measure(
 ): Promise<Result> {
   const start = performance.now();
   const unmount = mount(host, count);
-  const mounted = performance.now() - start;
+  const mountEnd = performance.now();
   const frames = await sampleFrames(sampleMs);
+  const unmountStart = performance.now();
   unmount();
   host.replaceChildren();
+  const unmountEnd = performance.now();
+  // The DevTools Performance panel and `bun run perf` slice a trace by these.
+  performance.measure(`bench ${library} mount`, { start, end: mountEnd });
+  performance.measure(`bench ${library} run`, { start, end: unmountStart });
+  performance.measure(`bench ${library} unmount`, {
+    start: unmountStart,
+    end: unmountEnd,
+  });
   await wait(restMs);
-  return { library, mount: mounted, ...frames };
+  return {
+    library,
+    mount: mountEnd - start,
+    unmount: unmountEnd - unmountStart,
+    ...frames,
+  };
 }
 
 const ms = (value: number) => `${value.toFixed(1)} ms`;
@@ -70,6 +84,7 @@ export default function Bench() {
   const [running, setRunning] = createSignal(false);
   const [results, setResults] = createSignal<Result[]>([]);
   let host: HTMLDivElement | undefined;
+  let runs = 0;
 
   const run = async () => {
     if (!host || running()) return;
@@ -79,15 +94,17 @@ export default function Bench() {
       // Loaded first, so the download is not part of the measurement.
       const react = await import("./bench.react");
       await wait(restMs);
-      const solid = await measure("solid-motion", host, count(), mountSolid);
-      setResults([solid]);
-      const reactResult = await measure(
-        "motion/react",
-        host,
-        count(),
-        react.mount,
-      );
-      setResults([solid, reactResult]);
+      const sides = [
+        ["solid-motion", mountSolid],
+        ["motion/react", react.mount],
+      ] as const;
+      // The second library runs with a warmer JIT and the first one's garbage,
+      // so the order alternates between runs.
+      const [first, second] = runs++ % 2 === 0 ? sides : [sides[1], sides[0]];
+      const firstResult = await measure(first[0], host, count(), first[1]);
+      setResults([firstResult]);
+      const secondResult = await measure(second[0], host, count(), second[1]);
+      setResults([firstResult, secondResult]);
     } finally {
       setRunning(false);
     }
@@ -144,6 +161,7 @@ export default function Bench() {
             <th scope="col">Frames per second</th>
             <th scope="col">95th percentile frame</th>
             <th scope="col">Longest frame</th>
+            <th scope="col">Unmount</th>
           </tr>
         </thead>
         <tbody>
@@ -151,7 +169,7 @@ export default function Bench() {
             when={results().length > 0}
             fallback={
               <tr>
-                <td colspan={5}>
+                <td colspan={6}>
                   {running() ? "Measuring…" : "Press Run to measure."}
                 </td>
               </tr>
@@ -165,6 +183,7 @@ export default function Bench() {
                   <td data-metric="fps">{result.fps.toFixed(0)}</td>
                   <td data-metric="p95">{ms(result.p95)}</td>
                   <td data-metric="longest">{ms(result.longest)}</td>
+                  <td data-metric="unmount">{ms(result.unmount)}</td>
                 </tr>
               )}
             </For>

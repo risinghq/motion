@@ -14,7 +14,7 @@ test("the benchmark runs both libraries and reports numbers for each", async ({
   const rows = bench.locator("tr[data-library]");
   await expect(rows).toHaveCount(2, { timeout: 20_000 });
   for (const row of await rows.all()) {
-    for (const metric of ["mount", "fps", "p95", "longest"]) {
+    for (const metric of ["mount", "fps", "p95", "longest", "unmount"]) {
       await expect(row.locator(`[data-metric=${metric}]`)).toHaveText(
         /^\d+(\.\d+)?/,
         { timeout: 20_000 },

@@ -3,6 +3,7 @@ dist/
 coverage/
 test-results/
 playwright-report/
+perf-results/
 .wrangler/
 *.log
 .env

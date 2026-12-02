@@ -7,5 +7,5 @@
       "@risinghq/solid-motion": ["../src/index.tsx"]
     }
   },
-  "include": ["src/**/*", "tests/**/*", "*.ts"]
+  "include": ["src/**/*", "tests/**/*", "perf/**/*", "*.ts"]
 }

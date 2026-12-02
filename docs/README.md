@@ -24,3 +24,5 @@ Each page has an example you can run. Start with the first one.
 14. [Compare with motion/react](compare.md): larger examples side by side, a
     benchmark, and what differs in the code.
 15. [Architecture](architecture.md): what each source file does.
+16. [Profiling](profiling.md): `bun run perf`, a traced benchmark that shows
+    where each library spends the main thread.

@@ -28,9 +28,11 @@ const servedUnderBase = (): Plugin => ({
   },
 });
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   base,
-  build: { outDir: join(dist, base) },
+  // `--mode perf` keeps the minified code users get and adds source maps, so a
+  // profile resolves to the original files. The deployed site ships no maps.
+  build: { outDir: join(dist, base), sourcemap: mode === "perf" },
   plugins: [
     servedUnderBase(),
     folio({
@@ -53,4 +55,4 @@ export default defineConfig({
     },
   },
   server: { fs: { allow: [".."] } },
-});
+}));
