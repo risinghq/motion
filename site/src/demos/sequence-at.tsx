@@ -1,27 +1,48 @@
-import { defineDemo } from "../playground/demo";
-import { literal, withImport } from "../playground/format";
+import { createAnimate } from "@risinghq/solid-motion";
+import { onSettled } from "solid-js";
+
+import { defineDemo, type DemoProps } from "../playground/demo";
+import { literal, withImport, type Library } from "../playground/format";
 import { eases } from "../playground/params";
 import {
-  dots,
   overlapDefaults,
+  steps,
   type OverlapParams,
 } from "./sequence-at.config";
 
-function code(p: OverlapParams): string {
-  const steps = dots
-    .map((dot, index) => {
-      const options = {
-        duration: p.duration,
-        ease: p.ease,
-        at: index === 0 || p.overlap === 0 ? undefined : `-${p.overlap}`,
-      };
-      return `    [${literal(dot)}, ${literal({ x: p.distance })}, ${literal(options)}],`;
-    })
+function Overlap(props: DemoProps<OverlapParams>) {
+  const { p } = props;
+  const [scope, animate] = createAnimate();
+  onSettled(() => {
+    void animate(steps(p));
+  });
+  return (
+    <div class="dots" ref={scope}>
+      <span class="dot a" data-probe />
+      <span class="dot b" data-probe />
+      <span class="dot c" data-probe />
+    </div>
+  );
+}
+
+function code(library: Library, p: OverlapParams): string {
+  const lines = steps(p)
+    .map(
+      ([dot, target, options]) =>
+        `[${literal(dot)}, ${literal(target)}, ${literal(options)}],`,
+    )
     .join("\n");
+  if (library === "solid") {
+    return withImport(
+      library,
+      ["createAnimate"],
+      `const [scope, animate] = createAnimate();\n\nonSettled(() => animate([\n${lines.replace(/^/gm, "  ")}\n]));\n\n<div ref={scope}>…</div>`,
+    );
+  }
   return withImport(
-    "react",
+    library,
     ["useAnimate"],
-    `const [scope, animate] = useAnimate();\n\nuseEffect(() => {\n  animate([\n${steps}\n  ]);\n}, []);\n\n<div ref={scope}>…</div>`,
+    `const [scope, animate] = useAnimate();\n\nuseEffect(() => {\n  animate([\n${lines.replace(/^/gm, "    ")}\n  ]);\n}, []);\n\n<div ref={scope}>…</div>`,
   );
 }
 
@@ -30,7 +51,6 @@ export default defineDemo<OverlapParams>({
   title: "Overlapping steps",
   hint: "A third item on each step sets `at`. A negative offset starts the step before the last one ends.",
   defaults: overlapDefaults,
-  gap: "sequence-at",
   controls: [
     {
       key: "overlap",
@@ -61,6 +81,7 @@ export default defineDemo<OverlapParams>({
       unit: "px",
     },
   ],
+  Solid: Overlap,
   React: () => import("./sequence-at.react"),
-  code: { react: code },
+  code: { solid: (p) => code("solid", p), react: (p) => code("react", p) },
 });

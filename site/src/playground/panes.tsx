@@ -9,24 +9,17 @@ import {
   type Component,
 } from "solid-js";
 
-import type { Gap } from "../gaps";
 import type { DemoProps } from "./demo";
-import { Inline } from "./inline";
 
 type State = "loading" | "ready" | "error";
 
 export function Pane(props: {
   side: "solid" | "react";
   label: string;
-  state?: string;
   children: JSX.Element;
 }) {
   return (
-    <div
-      class="pane"
-      data-pane={props.side}
-      data-state={props.state ?? "ready"}
-    >
+    <div class="pane" data-pane={props.side}>
       <div class="pane-label">{props.label}</div>
       {props.children}
     </div>
@@ -113,18 +106,6 @@ export function ReactStage<P>(props: {
           {state() === "error" ? "motion/react failed to load." : "Loading…"}
         </p>
       </Show>
-    </div>
-  );
-}
-
-export function NotYet(props: { gap: Gap; height: number }) {
-  return (
-    <div class="stage not-yet" style={{ height: `${props.height}px` }}>
-      <span class="badge">Not yet</span>
-      <p class="not-yet-title">{props.gap.title}</p>
-      <p>
-        <Inline text={props.gap.note} />
-      </p>
     </div>
   );
 }

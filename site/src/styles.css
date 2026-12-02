@@ -139,39 +139,6 @@ a.button {
   font-size: 0.8125rem;
   color: var(--faint);
 }
-.not-yet {
-  align-content: center;
-  justify-items: start;
-  padding: 2.25rem 1.5rem 1rem;
-  gap: 0.35rem;
-  background-image: none;
-  background: repeating-linear-gradient(
-    135deg,
-    transparent 0 10px,
-    var(--bg-sunken) 10px 11px
-  );
-}
-.not-yet p {
-  margin: 0;
-  max-width: 24rem;
-  font-size: 0.8125rem;
-  line-height: 1.5;
-  color: var(--muted);
-}
-.not-yet .not-yet-title {
-  font-weight: 600;
-  color: var(--text);
-}
-.badge {
-  font: 600 0.6875rem/1 var(--font);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  padding: 0.3rem 0.5rem;
-  border-radius: 999px;
-  color: var(--accent-ink);
-  background: var(--accent-wash);
-  border: 1px solid color-mix(in oklab, var(--accent) 40%, transparent);
-}
 
 @media (max-width: 700px) {
   .panes {

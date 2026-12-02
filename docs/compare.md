@@ -59,13 +59,6 @@ The components and props are the same. The differences follow from Solid:
 
 [Presence](presence.md) explains `when` and `AnimatePresenceList`.
 
-## Not yet
-
-Three `motion/react` features have no solid-motion version yet. Their manual
-pages show the `motion/react` side and a note:
-
-- Curved motion paths with `transition.path`
-  ([Animating elements](animating-elements.md)).
-- Animating a plain number with `animate(0, 100, { onUpdate })`
-  ([createAnimate](create-animate.md)).
-- Overlapping sequence steps with `at` ([createAnimate](create-animate.md)).
+A sequence step can carry its transition inside the definition, as in
+`[".a", { x: 100, transition: { duration: 0.4 } }]`, or as a third item, as in
+`motion/react`. Both work.

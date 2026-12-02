@@ -1,7 +1,6 @@
 import type { ComponentType } from "react";
 import type { Component } from "solid-js";
 
-import type { GapId } from "../gaps";
 import { DemoFrame } from "./frame";
 import type { Control, Params } from "./params";
 
@@ -16,11 +15,9 @@ export interface DemoSpec<P extends Params> {
   hint: string;
   defaults: P;
   controls: Control<P>[];
-  /** Left out while `gap` is set. */
-  Solid?: Component<DemoProps<P>>;
+  Solid: Component<DemoProps<P>>;
   React: () => Promise<{ default: ComponentType<DemoProps<P>> }>;
-  code: { solid?: (values: P) => string; react: (values: P) => string };
-  gap?: GapId;
+  code: { solid: (values: P) => string; react: (values: P) => string };
   height?: number;
 }
 

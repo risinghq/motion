@@ -16,3 +16,20 @@ export const overlapDefaults: OverlapParams = {
 };
 
 export const dots = [".a", ".b", ".c"] as const;
+
+/** The same sequence for both libraries: each dot starts `overlap` early. */
+export function steps(
+  p: OverlapParams,
+): Array<
+  [string, { x: number }, { duration: number; ease: Ease; at?: string }]
+> {
+  return dots.map((dot, index) => [
+    dot,
+    { x: p.distance },
+    {
+      duration: p.duration,
+      ease: p.ease,
+      at: index === 0 || p.overlap === 0 ? undefined : `-${p.overlap}`,
+    },
+  ]);
+}

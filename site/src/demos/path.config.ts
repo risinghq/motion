@@ -16,3 +16,11 @@ export const pathDefaults: PathParams = {
 
 /** How far the box rises while it travels. */
 export const rise = 70;
+
+export function arcOptions(p: PathParams) {
+  return {
+    strength: p.strength,
+    direction: p.direction === "auto" ? undefined : p.direction,
+    rotate: p.rotate ? true : undefined,
+  };
+}

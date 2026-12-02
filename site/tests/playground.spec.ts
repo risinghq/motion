@@ -81,25 +81,6 @@ test("reduced motion turns movement into a jump in both panes", async ({
   }
 });
 
-test("a demo solid-motion cannot run yet says so and the React pane still runs", async ({
-  page,
-}) => {
-  await page.goto(pageUrl("animating-elements"));
-  await page.locator('[data-island="path"]').scrollIntoViewIfNeeded();
-  const demo = page.locator('[data-demo="path"]');
-  await expect(demo.locator('[data-pane="solid"]')).toHaveAttribute(
-    "data-state",
-    "not-yet",
-  );
-  await expect(demo.locator('[data-pane="solid"] .badge')).toHaveText(
-    "Not yet",
-  );
-  await expect(demo.locator('[data-pane="react"] .stage')).toHaveAttribute(
-    "data-state",
-    "ready",
-  );
-});
-
 test("no page logs an error", async ({ page }) => {
   const problems: string[] = [];
   page.on("pageerror", (error) => problems.push(error.message));

@@ -1,13 +1,32 @@
-import { defineDemo } from "../playground/demo";
-import { literal, openTag, raw, withImport } from "../playground/format";
-import { pathDefaults, rise, type PathParams } from "./path.config";
+import { arc, motion } from "@risinghq/solid-motion";
 
-function code(p: PathParams): string {
-  const options = {
-    strength: p.strength,
-    direction: p.direction === "auto" ? undefined : p.direction,
-    rotate: p.rotate ? true : undefined,
-  };
+import { defineDemo, type DemoProps } from "../playground/demo";
+import {
+  literal,
+  openTag,
+  raw,
+  withImport,
+  type Library,
+} from "../playground/format";
+import { arcOptions, pathDefaults, rise, type PathParams } from "./path.config";
+
+function Path(props: DemoProps<PathParams>) {
+  const { p } = props;
+  const path = arc(arcOptions(p));
+  return (
+    <div class="runway">
+      <motion.div
+        class="box small"
+        data-probe
+        initial={{ x: 0, y: 0 }}
+        animate={{ x: p.distance, y: -rise }}
+        transition={{ duration: p.duration, ease: "easeInOut", path }}
+      />
+    </div>
+  );
+}
+
+function code(library: Library, p: PathParams): string {
   const tag = openTag(
     "motion.div",
     {
@@ -21,11 +40,13 @@ function code(p: PathParams): string {
     },
     { selfClose: true },
   );
-  return withImport(
-    "react",
-    ["arc", "motion"],
-    `// Create it once so it can keep its state between renders.\nconst path = arc(${literal(options)});\n\n${tag}`,
-  );
+  const create = `const path = arc(${literal(arcOptions(p))});`;
+  // A React component body runs on every render; a Solid one runs once.
+  const body =
+    library === "react"
+      ? `// Create it once so it can keep its state between renders.\n${create}`
+      : create;
+  return withImport(library, ["arc", "motion"], `${body}\n\n${tag}`);
 }
 
 export default defineDemo<PathParams>({
@@ -33,7 +54,6 @@ export default defineDemo<PathParams>({
   title: "Curved path",
   hint: "`path: arc()` bends the move from one point to the next instead of drawing a straight line.",
   defaults: pathDefaults,
-  gap: "path",
   controls: [
     {
       key: "distance",
@@ -69,6 +89,7 @@ export default defineDemo<PathParams>({
       unit: "s",
     },
   ],
+  Solid: Path,
   React: () => import("./path.react"),
-  code: { react: code },
+  code: { solid: (p) => code("solid", p), react: (p) => code("react", p) },
 });

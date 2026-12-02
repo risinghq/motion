@@ -31,16 +31,9 @@ async function open(page: Page, probe: Probe): Promise<Side[]> {
   return waitReady(page, probe);
 }
 
-/**
- * Waits until the panes that run are ready and returns them. A pane the page
- * marks "not yet" does not run, so only the `motion/react` side is driven.
- */
+/** Waits until both panes have run and `motion/react` has loaded. */
 async function waitReady(page: Page, probe: Probe): Promise<Side[]> {
-  const notYet =
-    (await paneOf(page, probe, "solid").getAttribute("data-state")) ===
-    "not-yet";
-  const live = notYet ? sides.filter((side) => side === "react") : sides;
-  for (const side of live) {
+  for (const side of sides) {
     await expect(paneOf(page, probe, side).locator(".stage")).toHaveAttribute(
       "data-run",
     );
@@ -49,7 +42,7 @@ async function waitReady(page: Page, probe: Probe): Promise<Side[]> {
     "data-state",
     "ready",
   );
-  return live;
+  return sides;
 }
 
 async function setControl(

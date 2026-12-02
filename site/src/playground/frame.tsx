@@ -1,11 +1,10 @@
 import { createSignal, onCleanup, Show, untrack } from "solid-js";
 
-import { gaps } from "../gaps";
 import { Code } from "./code";
 import { Controls } from "./controls";
 import type { DemoSpec } from "./demo";
 import { Inline } from "./inline";
-import { NotYet, Pane, ReactStage, SolidStage } from "./panes";
+import { Pane, ReactStage, SolidStage } from "./panes";
 import type { Params, ParamValue } from "./params";
 
 const settleMs = 140;
@@ -13,14 +12,11 @@ const settleMs = 140;
 export function DemoFrame<P extends Params>(props: { spec: DemoSpec<P> }) {
   const spec = props.spec;
   const height = spec.height ?? 168;
-  const gap = spec.gap === undefined ? undefined : gaps[spec.gap];
   const [state, setState] = createSignal({ values: spec.defaults });
   const values = () => state().values;
   const [reduced, setReduced] = createSignal(false);
   const [run, setRun] = createSignal(0);
-  const [tab, setTab] = createSignal<"solid" | "react">(
-    spec.Solid && !gap ? "solid" : "react",
-  );
+  const [tab, setTab] = createSignal<"solid" | "react">("solid");
 
   // A drag on a slider fires many changes. The demo starts over once they stop.
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -38,11 +34,7 @@ export function DemoFrame<P extends Params>(props: { spec: DemoSpec<P> }) {
     timer = setTimeout(replay, settleMs);
   };
 
-  const code = () =>
-    tab() === "solid" && spec.code.solid
-      ? spec.code.solid(values())
-      : spec.code.react(values());
-  const hasSolid = spec.Solid !== undefined && gap === undefined;
+  const code = () => spec.code[tab()](values());
 
   return (
     <section class="demo" data-demo={spec.id} aria-label={spec.title}>
@@ -75,34 +67,16 @@ export function DemoFrame<P extends Params>(props: { spec: DemoSpec<P> }) {
       </header>
 
       <div class="panes">
-        <Pane
-          side="solid"
-          label="solid-motion"
-          state={hasSolid ? "ready" : "not-yet"}
-        >
-          <Show
-            when={hasSolid && spec.Solid}
-            fallback={
-              <Show
-                when={gap}
-                fallback={<p class="stage-note">No solid-motion demo.</p>}
-              >
-                {(entry) => <NotYet gap={entry()} height={height} />}
-              </Show>
-            }
-          >
-            {(Demo) => (
-              <Show when={[run(), reduced()] as const} keyed>
-                {([count]) => (
-                  <SolidStage
-                    run={count}
-                    Demo={Demo()}
-                    p={untrack(values)}
-                    reduced={untrack(reduced)}
-                    height={height}
-                  />
-                )}
-              </Show>
+        <Pane side="solid" label="solid-motion">
+          <Show when={[run(), reduced()] as const} keyed>
+            {([count]) => (
+              <SolidStage
+                run={count}
+                Demo={spec.Solid}
+                p={untrack(values)}
+                reduced={untrack(reduced)}
+                height={height}
+              />
             )}
           </Show>
         </Pane>
@@ -129,26 +103,24 @@ export function DemoFrame<P extends Params>(props: { spec: DemoSpec<P> }) {
       />
 
       <div class="code-panel">
-        <Show when={hasSolid}>
-          <div class="tabs" role="tablist" aria-label="Code">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab() === "solid" ? "true" : "false"}
-              onClick={() => setTab("solid")}
-            >
-              solid-motion
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab() === "react" ? "true" : "false"}
-              onClick={() => setTab("react")}
-            >
-              motion/react
-            </button>
-          </div>
-        </Show>
+        <div class="tabs" role="tablist" aria-label="Code">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab() === "solid" ? "true" : "false"}
+            onClick={() => setTab("solid")}
+          >
+            solid-motion
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab() === "react" ? "true" : "false"}
+            onClick={() => setTab("react")}
+          >
+            motion/react
+          </button>
+        </div>
         <Code code={code()} />
       </div>
     </section>

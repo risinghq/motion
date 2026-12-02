@@ -57,11 +57,8 @@ parameters, `<name>.tsx` for the solid-motion version and its code, and
 its manual page, and add a probe for it in `site/tests/probes.ts`. A probe says
 where the demo ends and which control changes the result.
 
-When solid-motion cannot do what a demo shows, leave out `Solid` and set `gap`
-to an entry in `site/src/gaps.ts`. The page then marks the solid-motion side
-"not yet", and the tests drive only the `motion/react` side. When the capability
-ships, delete the entry, add `Solid` and drop `gap`. The tests then drive both
-sides with the same probe.
+Every demo has both sides, and the tests drive both with the same probe. A demo
+of something solid-motion cannot do yet lands with the feature.
 
 ## Tests
 
