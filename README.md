@@ -14,10 +14,12 @@ Animation for [Solid](https://www.solidjs.com) 2, built on
 ## Install
 
 ```sh
-npm install @risinghq/solid-motion solid-js @solidjs/web
+npm install @risinghq/solid-motion
 ```
 
 `solid-js` and `@solidjs/web` are peer dependencies, and both must be version 2.
+A Solid app already has them, and npm, pnpm and bun install missing peers on
+their own. They stay peers so that an app loads one copy of Solid.
 
 The package ships TSX source, so your build must compile Solid JSX inside
 `node_modules`. `@solidjs/vite-plugin` does this:

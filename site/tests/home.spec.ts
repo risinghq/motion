@@ -66,6 +66,6 @@ test("the install command copies", async ({ page, context }) => {
     .getByRole("button", { name: "Copy" })
     .click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-    "npm install @risinghq/solid-motion solid-js @solidjs/web",
+    "npm install @risinghq/solid-motion",
   );
 });
