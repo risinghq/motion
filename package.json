@@ -1,5 +1,5 @@
 {
-  "name": "@totallynotdavid/solid-motion",
+  "name": "@risinghq/solid-motion",
   "version": "0.1.2",
   "private": false,
   "description": "Animation primitives for Solid 2, built on motion-dom.",
@@ -12,13 +12,13 @@
     "solid-js",
     "spring"
   ],
-  "homepage": "https://github.com/totallynotdavid/solid-motion#readme",
-  "bugs": "https://github.com/totallynotdavid/solid-motion/issues",
+  "homepage": "https://solid-motion.rising.sh",
+  "bugs": "https://github.com/risinghq/solid-motion/issues",
   "license": "MIT",
   "author": "David Duran",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/totallynotdavid/solid-motion.git"
+    "url": "git+https://github.com/risinghq/solid-motion.git"
   },
   "workspaces": [
     "site"
@@ -42,6 +42,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "build:site": "cd site && bunx vite build",
+    "deploy:site": "wrangler deploy -c site/wrangler.jsonc",
     "check": "bun run lint && bun run typecheck && bun run test && bun run build && bun run install:browsers && bun run test:site",
     "fix": "oxlint -c .oxlintrc.json --fix && oxfmt",
     "install:browsers": "cd site && bunx playwright install ${CI:+--with-deps} chromium",
@@ -54,22 +55,23 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p site"
   },
   "dependencies": {
-    "motion-dom": "^14.13.0"
+    "motion-dom": "^14.14.0"
   },
   "devDependencies": {
     "@solidjs/testing-library": "^1.0.0-rc.2",
-    "@solidjs/vite-plugin": "^3.0.0-next.57",
-    "@solidjs/web": "^2.0.0-rc.21",
-    "jsdom": "^31.0.0",
-    "oxfmt": "^0.78.0",
-    "oxlint": "^1.93.0",
-    "solid-js": "^2.0.0-rc.21",
+    "@solidjs/vite-plugin": "^3.0.1",
+    "@solidjs/web": "^2.0.4",
+    "jsdom": "^31.0.1",
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0",
+    "solid-js": "^2.0.4",
     "typescript": "^7.0.2",
-    "vite": "^8.3.8",
-    "vitest": "^5.1.0"
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.170.0"
   },
   "peerDependencies": {
-    "@solidjs/web": "^2.0.0-rc.9",
-    "solid-js": "^2.0.0-rc.9"
+    "@solidjs/web": "^2.0.0",
+    "solid-js": "^2.0.0"
   }
 }
