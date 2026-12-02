@@ -1,39 +1,32 @@
-@risinghq/solid-motion 0.0.1 is out.
+@risinghq/solid-motion 0.0.2 is out.
 
-This is the first release under the new name. The package was
-`@totallynotdavid/solid-motion`, whose last release was 0.1.2. The repository is
-now https://github.com/risinghq/motion, and the manual is at
-https://opensource.rising.sh/solid-motion/.
+This release adds three features that `motion/react` has and solid-motion did
+not.
 
-It targets the stable Solid 2 releases: `solid-js` and `@solidjs/web` 2.0.4.
-Both stay peer dependencies, so an app loads one copy of Solid. npm, pnpm and
-bun install them when the app does not have them yet.
+`transition.path` moves `x` and `y` along a curve. `arc()` makes the curve, with
+`strength`, `peak`, `direction` and `rotate`. Create one `arc()` per element: it
+remembers which side it bent to.
 
-Values that the browser can run on its own now animate with the Web Animations
-API, off the main thread: opacity, transforms, filters and clip paths, springs
-included. The manual's architecture page lists what still runs in JavaScript.
+```tsx
+<motion.div animate={{ x: 200, y: -60 }} transition={{ path: arc() }} />
+```
 
-A child of a variant scope now registers with its parent when it is created, not
-in its ref. Solid 2 no longer runs a ref's cleanup there, so a removed child
-could stay registered.
+The `animate` from `createAnimate` takes a number or a `MotionValue`.
+`animate(0, 100, { onUpdate })` calls `onUpdate` on every frame.
+`animate(value, 1)` drives a motion value, and a later call on the same value
+takes over.
 
-Stagger order is sorted once per task instead of once per child.
-
-The package depends on `motion-dom` `^14.14.0`.
+A sequence step takes `at` to move its start: a time, `"+0.5"` or `"-0.2"` from
+the previous step's end, `"<"` for the previous step's start, or a label.
+Labels, `{ name, at }` and nested `{ sequence, at }` work as in `motion/react`.
+A sequence runs one animation per value, however many steps name it.
 
 ## Known problems
 
-None known.
+- A spring inside a sequence step becomes an easing curve.
+- `transition.path` does not apply inside a sequence.
 
 ## What to do
 
-Replace the old package:
-
-```sh
-npm uninstall @totallynotdavid/solid-motion
-npm install @risinghq/solid-motion
-```
-
-Then change the imports from `@totallynotdavid/solid-motion` to
-`@risinghq/solid-motion`. The API is the same. Report problems at
+Nothing. The release only adds API. Report problems at
 https://github.com/risinghq/motion/issues.
