@@ -6,14 +6,9 @@ import {
   type EventInfo,
   type TapInfo,
 } from "motion-dom";
-import {
-  createEffect,
-  createMemo,
-  createSignal,
-  untrack,
-  type Accessor,
-} from "solid-js";
+import { createEffect, createSignal, untrack, type Accessor } from "solid-js";
 
+import { feature, type Feature } from "./features";
 import type { AnimationDefinition } from "./types";
 
 export type { EventInfo, TapInfo };
@@ -256,96 +251,83 @@ function observeFocus(
 
 export interface GestureStates {
   states: Record<GestureName, Accessor<boolean>>;
-  /** `whileDrag` has no listener of its own: the drag engine reports into it. */
-  setDragging: (dragging: boolean) => void;
+  setters: Record<GestureName, (active: boolean) => void>;
 }
 
-/**
- * One signal per gesture, with listeners attached only while a matching prop
- * exists, so an element without `whileHover` or `onHoverStart` pays for no
- * pointer listeners.
- *
- * The node arrives through a signal rather than a `let`, because an effect
- * cannot observe a plain variable being assigned by a ref callback.
- */
-export function watchGestures(
-  options: () => GestureOptions,
-  element: Accessor<GestureTarget | undefined>,
-): GestureStates {
+/** One signal per gesture, which the listeners and the drag engine set. */
+export function createGestureStates(): GestureStates {
   const states = {} as Record<GestureName, Accessor<boolean>>;
   const setters = {} as Record<GestureName, (active: boolean) => void>;
-
   for (const name of gestureNames) {
     const [active, setActive] = createSignal(false);
     states[name] = active;
     setters[name] = setActive;
   }
+  return { states, setters };
+}
 
-  /** Keeps one observer active until its enablement or settings change. */
-  const observe = <T>(
-    wanted: () => boolean,
-    key: () => T,
-    start: (node: GestureTarget, key: T) => VoidFunction,
-  ) => {
-    const enabled = createMemo(wanted);
-    createEffect(
-      () => {
-        if (!enabled()) return undefined;
-        const node = element();
-        if (!node) return undefined;
-        return { node, key: key() };
-      },
-      (spec) => (spec ? start(spec.node, spec.key) : undefined),
-    );
-  };
-
+/**
+ * The listeners behind `whileHover`, `whileTap`, `whileFocus` and
+ * `whileInView`, each attached only while a matching prop exists, so an element
+ * without `whileHover` or `onHoverStart` pays for no pointer listeners.
+ * `whileDrag` has none: the drag engine reports into its setter.
+ */
+export function gestureFeatures(
+  options: () => GestureOptions,
+  setters: GestureStates["setters"],
+): Array<Feature<GestureTarget, readonly unknown[]>> {
   const has = (...keys: (keyof GestureOptions)[]) => {
     const current = options();
     return keys.some((key) => current[key] !== undefined);
   };
 
-  observe(
-    () => has("whileHover", "onHoverStart", "onHoverEnd"),
-    () => undefined,
-    (node) => observeHover(node, setters.whileHover, options),
-  );
-
-  // `press` takes both settings when it starts, so a change restarts it. The
-  // boolean is a memo so a new `propagate` object with the same meaning does not.
-  const stopsTapPropagation = createMemo(
-    () => options().propagate?.tap === false,
-  );
-  observe(
-    () => has("whileTap", "onTapStart", "onTap", "onTapCancel"),
-    (): TapSettings => ({
-      globalTapTarget: options().globalTapTarget,
-      stopPropagation: stopsTapPropagation(),
+  return [
+    feature({
+      key: () =>
+        has("whileHover", "onHoverStart", "onHoverEnd") ? [] : undefined,
+      start: (node) => observeHover(node, setters.whileHover, options),
     }),
-    (node, settings) => observeTap(node, setters.whileTap, options, settings),
-  );
-
-  observe(
-    () => has("whileFocus"),
-    () => undefined,
-    (node) => observeFocus(node, setters.whileFocus),
-  );
-
-  // Re-read the viewport options here so changing them re-observes instead of
-  // leaving a stale IntersectionObserver in place.
-  observe(
-    () => has("whileInView", "onViewportEnter", "onViewportLeave"),
-    () => options().viewport,
-    (node, viewport) =>
-      observeInView(
-        node,
-        (inView, entry) => {
-          setters.whileInView(inView);
-          const current = untrack(options);
-          (inView ? current.onViewportEnter : current.onViewportLeave)?.(entry);
-        },
-        viewport,
-      ),
-  );
-
-  return { states, setDragging: setters.whileDrag };
+    // `press` takes both settings when it starts, so a change restarts it.
+    feature({
+      key: () => {
+        if (!has("whileTap", "onTapStart", "onTap", "onTapCancel")) return;
+        const current = options();
+        return [
+          current.globalTapTarget,
+          current.propagate?.tap === false,
+        ] as const;
+      },
+      start: (node, [globalTapTarget, stopPropagation]) =>
+        observeTap(node, setters.whileTap, options, {
+          globalTapTarget,
+          stopPropagation,
+        }),
+    }),
+    feature({
+      key: () => (has("whileFocus") ? [] : undefined),
+      start: (node) => observeFocus(node, setters.whileFocus),
+    }),
+    // Keyed by the viewport's settings, so changing them re-observes instead
+    // of leaving a stale IntersectionObserver in place, and a new object with
+    // the same settings does not.
+    feature({
+      key: () => {
+        if (!has("whileInView", "onViewportEnter", "onViewportLeave")) return;
+        const { once, root, margin, amount } = options().viewport ?? {};
+        return [once, root, margin, amount] as const;
+      },
+      start: (node, [once, root, margin, amount]) =>
+        observeInView(
+          node,
+          (inView, entry) => {
+            setters.whileInView(inView);
+            const current = untrack(options);
+            (inView ? current.onViewportEnter : current.onViewportLeave)?.(
+              entry,
+            );
+          },
+          { once, root, margin, amount },
+        ),
+    }),
+  ];
 }

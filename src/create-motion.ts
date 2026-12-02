@@ -14,13 +14,14 @@ import {
 } from "./animation-controls";
 import { useMotionConfig, useReducedMotionConfig } from "./config";
 import { createMotionController, type MotionPass } from "./controller";
-import { watchDrag } from "./drag";
-import { gestureNames, watchGestures } from "./gestures";
+import { dragFeature } from "./drag";
+import { watchFeatures } from "./features";
+import { createGestureStates, gestureFeatures, gestureNames } from "./gestures";
 import { buildInitialRender, toInitialValues } from "./initial";
 import { useLayoutGroupId } from "./layout-group";
 import { noteStyleChange } from "./layout-updates";
 import { readStyleValues, resolveStyle } from "./motion-values";
-import { watchPan, type Point } from "./pan";
+import { panFeature, type Point } from "./pan";
 import { usePresence } from "./presence";
 import type { LayoutOptions } from "./projection";
 import { resolveDefinition, resolveInitialDefinition } from "./resolve";
@@ -115,11 +116,10 @@ export function createMotion<TCustom = unknown>(
   // The gestures need the node inside a tracking scope, so it lives in a signal
   // rather than a plain `let` the effects could never observe.
   const [element, setElement] = createSignal<HTMLElement | SVGElement>();
-  const { states: gestures, setDragging } = watchGestures(options, element);
+  const { states: gestures, setters: setGesture } = createGestureStates();
   // Read on every event, so a `MotionConfig` that changes it is followed.
   const transformPagePoint = (point: Point) =>
     config.transformPagePoint ? config.transformPagePoint(point) : point;
-  watchPan(options, element, transformPagePoint);
 
   const parentVariants = useVariants();
   // Read once: whether an element joins its parent's variant tree is part of
@@ -256,12 +256,15 @@ export function createMotion<TCustom = unknown>(
   onCleanup(controller.dispose);
 
   // The dependency is the caller's word that layout changed. Deferred because
-  // mounting takes the first measurement itself.
-  createEffect(
-    () => options().layoutDependency,
-    () => controller.store?.projection?.invalidate(),
-    { defer: true },
-  );
+  // mounting takes the first measurement itself. Without `layout` there is no
+  // projection to invalidate, and whether there is one is fixed at mount.
+  if (layout) {
+    createEffect(
+      () => options().layoutDependency,
+      () => controller.store?.projection?.invalidate(),
+      { defer: true },
+    );
+  }
 
   // `controls.start()` promises, resolved as the pass that answers them
   // settles, or as a later one takes over.
@@ -311,16 +314,18 @@ export function createMotion<TCustom = unknown>(
       }),
   );
 
-  watchDrag(options, element, {
-    store: () => controller.store,
-    isPresent: () => (presence ? presence.isPresent() : true),
-    setDragging,
-    transformPagePoint,
-  });
+  watchFeatures(element, [
+    ...gestureFeatures(options, setGesture),
+    panFeature(options, transformPagePoint),
+    dragFeature(options, {
+      store: () => controller.store,
+      isPresent: () => (presence ? presence.isPresent() : true),
+      setDragging: setGesture.whileDrag,
+      transformPagePoint,
+    }),
+  ]);
 
-  const fallbackTransition = createMemo(
-    () => options().transition ?? config.transition,
-  );
+  const fallbackTransition = () => options().transition ?? config.transition;
 
   // An exit layer only replaces keys it defines; other animate values remain.
   const merged = createMemo(() =>

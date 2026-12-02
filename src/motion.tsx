@@ -1,5 +1,5 @@
-import { Dynamic, type JSX } from "@solidjs/web";
-import { createMemo, merge, omit } from "solid-js";
+import { dynamic, type JSX } from "@solidjs/web";
+import { merge, omit } from "solid-js";
 
 import { createMotion } from "./create-motion";
 import { plainStyle } from "./motion-values";
@@ -20,24 +20,22 @@ type MotionHost =
  */
 function createMotionComponent<TProps extends object>(host: MotionHost) {
   const tag = typeof host === "string" ? host : undefined;
+  // Resolved once per component type, not per element: the host never changes,
+  // and `<Dynamic>` would build a memo over it for every instance.
+  const Host = dynamic(() => host, { static: true }) as (
+    props: Record<string, unknown>,
+  ) => JSX.Element;
 
   return (props: TProps & MotionProps): JSX.Element => {
     const motion = createMotion(() => props, tag);
     const forwarded = omit(props, ...motionPropKeys);
-    const style = createMemo(
-      () => merge(plainStyle(props.style), motion.style) as JSX.CSSProperties,
-    );
 
-    const DynamicComponent = Dynamic as unknown as (
-      props: Record<string, unknown>,
-    ) => JSX.Element;
     // Render lazily so descendants are created inside the variant provider.
     const renderElement = () => (
-      <DynamicComponent
-        component={host}
+      <Host
         {...forwarded}
         {...motion.attrs}
-        style={style()}
+        style={merge(plainStyle(props.style), motion.style)}
         ref={[motion.ref, props.ref]}
       />
     );

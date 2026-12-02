@@ -6,7 +6,9 @@ import {
   time,
   type PanInfo,
 } from "motion-dom";
-import { createEffect, createMemo, untrack, type Accessor } from "solid-js";
+import { untrack } from "solid-js";
+
+import { feature, type Feature } from "./features";
 
 export type { PanInfo };
 
@@ -277,26 +279,21 @@ export function startPanSession(
  * pointer press and only reports once the pointer has travelled far enough, so
  * a plain click is never a pan. Callbacks run on the frame loop, like motion's.
  */
-export function watchPan(
+export function panFeature(
   options: () => PanOptions,
-  element: Accessor<HTMLElement | SVGElement | undefined>,
   transformPagePoint?: (point: Point) => Point,
-): void {
-  const enabled = createMemo(() => {
-    const current = options();
-    return Boolean(
-      current.onPanSessionStart ||
-      current.onPanStart ||
-      current.onPan ||
-      current.onPanEnd,
-    );
-  });
-
-  createEffect(
-    () => (enabled() ? element() : undefined),
-    (node) => {
-      if (!node) return undefined;
-
+): Feature<HTMLElement | SVGElement, readonly unknown[]> {
+  return feature({
+    key: () => {
+      const current = options();
+      return current.onPanSessionStart ||
+        current.onPanStart ||
+        current.onPan ||
+        current.onPanEnd
+        ? []
+        : undefined;
+    },
+    start: (node) => {
       // The session captures nothing but ids and callbacks, and reads the
       // latest handlers when an event fires.
       const call =
@@ -323,5 +320,5 @@ export function watchPan(
         session?.end();
       };
     },
-  );
+  });
 }

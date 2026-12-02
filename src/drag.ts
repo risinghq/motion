@@ -9,8 +9,9 @@ import {
   type PanInfo,
   type Transition,
 } from "motion-dom";
-import { createEffect, createMemo, untrack, type Accessor } from "solid-js";
+import { untrack, type Accessor } from "solid-js";
 
+import { feature, type Feature } from "./features";
 import { startPanSession, type PanSession, type Point } from "./pan";
 import type { ValueStore } from "./values";
 
@@ -513,27 +514,21 @@ function prepareForDrag(node: HTMLElement, drag: DragAxis): VoidFunction {
  * `dragControls`. The controller is rebuilt when the controls change, and torn
  * down with everything it holds when drag is switched off.
  */
-export function watchDrag(
+export function dragFeature(
   options: () => DragOptions,
-  element: Accessor<HTMLElement | SVGElement | undefined>,
   host: DragHost,
-): void {
-  const drag = createMemo(() => options().drag);
-  const controls = createMemo(() => options().dragControls);
-
-  createEffect(
-    () => {
-      const node = element();
-      const axis = drag();
-      if (!node || !axis || !(node instanceof HTMLElement)) return undefined;
-      return { node, axis, controls: controls() };
+): Feature<HTMLElement | SVGElement, readonly unknown[]> {
+  return feature({
+    key: () => {
+      const { drag, dragControls } = options();
+      return drag ? ([drag, dragControls] as const) : undefined;
     },
-    (spec) => {
-      if (!spec) return undefined;
+    start: (node, [axis, controls]) => {
+      if (!(node instanceof HTMLElement)) return () => undefined;
 
-      const controller = createDragController(spec.node, options, host);
-      const restore = prepareForDrag(spec.node, spec.axis);
-      const members = spec.controls && groups.get(spec.controls);
+      const controller = createDragController(node, options, host);
+      const restore = prepareForDrag(node, axis);
+      const members = controls && groups.get(controls);
       members?.add(controller);
 
       return () => {
@@ -542,5 +537,5 @@ export function watchDrag(
         controller.dispose();
       };
     },
-  );
+  });
 }
