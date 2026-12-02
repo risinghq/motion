@@ -4,7 +4,7 @@
 you render yourself.
 
 ```tsx
-import { createMotion } from "@totallynotdavid/solid-motion";
+import { createMotion } from "@risinghq/solid-motion";
 import { createSignal } from "solid-js";
 
 function CollapsibleRow() {
@@ -78,8 +78,8 @@ together.
 takes the same props as `motion.div`, plus the props of your component.
 
 ```tsx
+import { motion } from "@risinghq/solid-motion";
 import type { JSX } from "@solidjs/web";
-import { motion } from "@totallynotdavid/solid-motion";
 
 const Card = (props: {
   title: string;

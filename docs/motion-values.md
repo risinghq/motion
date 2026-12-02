@@ -4,7 +4,7 @@ A motion value holds one number or string and writes it to the element on the
 animation frame. Nothing re-renders when it changes.
 
 ```tsx
-import { createMotionValue, motion } from "@totallynotdavid/solid-motion";
+import { createMotionValue, motion } from "@risinghq/solid-motion";
 import { createSignal } from "solid-js";
 
 function Ball() {
@@ -81,7 +81,7 @@ import {
   createMotionValue,
   createTransform,
   motion,
-} from "@totallynotdavid/solid-motion";
+} from "@risinghq/solid-motion";
 
 const x = createMotionValue(0);
 
@@ -104,7 +104,7 @@ For a value derived from signals only, an accessor is enough. The pure function
 re-exported from `motion-dom`.
 
 ```tsx
-import { motion, transform } from "@totallynotdavid/solid-motion";
+import { motion, transform } from "@risinghq/solid-motion";
 import { createSignal } from "solid-js";
 
 const [position, setPosition] = createSignal(100);
@@ -125,7 +125,7 @@ import {
   createMotionTemplate,
   createMotionValue,
   motion,
-} from "@totallynotdavid/solid-motion";
+} from "@risinghq/solid-motion";
 
 const radius = createMotionValue(0);
 const filter = createMotionTemplate`blur(${radius}px)`;
@@ -157,7 +157,7 @@ steps through the list. `cycle()` goes to the next item and wraps after the
 last, and `cycle(index)` jumps to an index.
 
 ```tsx
-import { createCycle, motion } from "@totallynotdavid/solid-motion";
+import { createCycle, motion } from "@risinghq/solid-motion";
 
 function Box() {
   const [x, cycleX] = createCycle(0, 50, 100);
@@ -182,10 +182,7 @@ server.
 numeric motion value. It falls to zero when the source stops changing.
 
 ```tsx
-import {
-  createMotionValue,
-  createVelocity,
-} from "@totallynotdavid/solid-motion";
+import { createMotionValue, createVelocity } from "@risinghq/solid-motion";
 
 const x = createMotionValue(0);
 const speed = createVelocity(x);
@@ -197,7 +194,7 @@ const speed = createVelocity(x);
 frame. It updates on every frame.
 
 ```tsx
-import { createTime, motion } from "@totallynotdavid/solid-motion";
+import { createTime, motion } from "@risinghq/solid-motion";
 
 function Slider() {
   // Moves one pixel per millisecond.
@@ -212,7 +209,7 @@ function Slider() {
 adds the property to the list, once.
 
 ```tsx
-import { createWillChange, motion } from "@totallynotdavid/solid-motion";
+import { createWillChange, motion } from "@risinghq/solid-motion";
 
 function Card() {
   const willChange = createWillChange();

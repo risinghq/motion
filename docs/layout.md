@@ -5,7 +5,7 @@ resizes it. You change the DOM or the CSS. The element measures itself before
 and after, and animates the difference.
 
 ```tsx
-import { motion } from "@totallynotdavid/solid-motion";
+import { motion } from "@risinghq/solid-motion";
 import { createSignal } from "solid-js";
 
 function Switch() {
@@ -80,7 +80,7 @@ Give two elements the same `layoutId`. When one replaces the other, the new
 element animates from the box the old one had, and the two crossfade.
 
 ```tsx
-import { motion } from "@totallynotdavid/solid-motion";
+import { motion } from "@risinghq/solid-motion";
 import { createSignal, For } from "solid-js";
 
 const tabs = ["Home", "Docs", "Blog"];
@@ -123,7 +123,7 @@ each other. `LayoutGroup` prefixes the `layoutId` of everything inside it, so
 each copy keeps its own.
 
 ```tsx
-import { LayoutGroup, motion } from "@totallynotdavid/solid-motion";
+import { LayoutGroup, motion } from "@risinghq/solid-motion";
 
 function TabBar(props: { id: string }) {
   return (
@@ -185,7 +185,7 @@ baseline and not the end of an animation. Call it when the DOM is replaced
 wholesale, such as on a page change.
 
 ```tsx
-import { instantLayoutTransition } from "@totallynotdavid/solid-motion";
+import { instantLayoutTransition } from "@risinghq/solid-motion";
 
 instantLayoutTransition(() => setSorted(true));
 ```

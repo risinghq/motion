@@ -4,7 +4,7 @@ A variant is a named target. Define a `variants` map, then use its names where a
 target goes: in `initial`, `animate`, `exit` and the `while*` props.
 
 ```tsx
-import { motion, type VariantMap } from "@totallynotdavid/solid-motion";
+import { motion, type VariantMap } from "@risinghq/solid-motion";
 
 const variants: VariantMap = {
   hidden: { opacity: 0 },
@@ -96,7 +96,7 @@ A function replaces `staggerChildren` and `staggerDirection`. The base delay is
 not added to its result.
 
 ```tsx
-import { motion, stagger } from "@totallynotdavid/solid-motion";
+import { motion, stagger } from "@risinghq/solid-motion";
 
 <motion.ul
   variants={list}

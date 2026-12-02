@@ -6,7 +6,7 @@ ends, the element animates back. See [layers](animating-elements.md#layers) for
 how states combine.
 
 ```tsx
-import { motion } from "@totallynotdavid/solid-motion";
+import { motion } from "@risinghq/solid-motion";
 
 <motion.button
   whileHover={{ scale: 1.05 }}
@@ -131,7 +131,7 @@ observer and no animation. Use it for a lazy mount, an infinite-scroll sentinel,
 or an impression count.
 
 ```tsx
-import { createInView } from "@totallynotdavid/solid-motion";
+import { createInView } from "@risinghq/solid-motion";
 import { createSignal } from "solid-js";
 
 function LazySection() {

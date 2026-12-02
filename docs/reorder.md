@@ -5,7 +5,7 @@ The group owns no state. It calls `onReorder` with the new order, and you store
 it.
 
 ```tsx
-import { Reorder } from "@totallynotdavid/solid-motion";
+import { Reorder } from "@risinghq/solid-motion";
 import { createSignal, For } from "solid-js";
 
 function Todo() {

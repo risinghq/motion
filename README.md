@@ -14,11 +14,10 @@ Animation for [Solid](https://www.solidjs.com) 2, built on
 ## Install
 
 ```sh
-npm install @totallynotdavid/solid-motion solid-js@next @solidjs/web@next
+npm install @risinghq/solid-motion solid-js @solidjs/web
 ```
 
 `solid-js` and `@solidjs/web` are peer dependencies, and both must be version 2.
-Solid 2 is a prerelease, so install it from the `next` tag.
 
 The package ships TSX source, so your build must compile Solid JSX inside
 `node_modules`. `@solidjs/vite-plugin` does this:
@@ -37,8 +36,8 @@ in `tsconfig.json`.
 ## Get started
 
 ```tsx
+import { motion } from "@risinghq/solid-motion";
 import { render } from "@solidjs/web";
-import { motion } from "@totallynotdavid/solid-motion";
 import { createSignal } from "solid-js";
 
 function App() {
@@ -84,9 +83,9 @@ again each time a signal read inside `animate` changes.
 The [manual](docs/README.md) has one page per part of the API. Start with
 [Animating elements](docs/animating-elements.md).
 
-The [documentation site](https://totallynotdavid.github.io/solid-motion/)
-renders the manual. Each example runs next to its `motion/react` equivalent and
-has controls for its values.
+The [documentation site](https://solid-motion.rising.sh) renders the manual.
+Each example runs next to its `motion/react` equivalent and has controls for its
+values.
 
 To work on the package, see [contributing](.github/contributing.md).
 

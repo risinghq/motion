@@ -9,7 +9,7 @@ There are two boundaries. `AnimatePresence` shows one subtree at a time.
 ## AnimatePresence
 
 ```tsx
-import { AnimatePresence, motion } from "@totallynotdavid/solid-motion";
+import { AnimatePresence, motion } from "@risinghq/solid-motion";
 import { createSignal } from "solid-js";
 
 function Modal() {
@@ -92,7 +92,7 @@ list, that is after the last leaving row.
 ## AnimatePresenceList
 
 ```tsx
-import { AnimatePresenceList, motion } from "@totallynotdavid/solid-motion";
+import { AnimatePresenceList, motion } from "@risinghq/solid-motion";
 
 <AnimatePresenceList each={items()} getKey={(item) => item.id}>
   {(item) => (
@@ -155,7 +155,7 @@ import {
   AnimatePresence,
   motion,
   usePresenceData,
-} from "@totallynotdavid/solid-motion";
+} from "@risinghq/solid-motion";
 
 function Slide() {
   const direction = usePresenceData<number>();
@@ -189,7 +189,7 @@ object has:
 This component keeps its boundary open for 500 ms after it starts to leave:
 
 ```tsx
-import { usePresence } from "@totallynotdavid/solid-motion";
+import { usePresence } from "@risinghq/solid-motion";
 import { createEffect } from "solid-js";
 
 function Toast() {

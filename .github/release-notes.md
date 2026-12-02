@@ -1,4 +1,4 @@
-@totallynotdavid/solid-motion 0.1.2 is out.
+@risinghq/solid-motion 0.1.2 is out.
 
 This is a small fix release. It follows 0.1.1 by twelve days.
 

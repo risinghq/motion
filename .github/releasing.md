@@ -13,8 +13,8 @@ check the version and the notes file, run `bun run check` and
 ## Release a version
 
 1. Set `version` in `package.json` to `X.Y.Z`. Write `release-notes.md` with
-   `@totallynotdavid/solid-motion X.Y.Z is out.` as its first line. Merge both
-   into `main`.
+   `@risinghq/solid-motion X.Y.Z is out.` as its first line. Merge both into
+   `master`.
 2. Tag the merge commit and push the tag:
 
    ```sh
@@ -63,13 +63,13 @@ choose GitHub Actions and enter these values:
 Or run the same from a terminal, logged in as a package owner:
 
 ```sh
-npm trust github @totallynotdavid/solid-motion \
-  --file release.yml --repo totallynotdavid/solid-motion --env npm \
+npm trust github @risinghq/solid-motion \
+  --file release.yml --repo risinghq/solid-motion --env npm \
   --allow-publish
 ```
 
-`npm trust list @totallynotdavid/solid-motion` shows what is set. The values
-must match exactly, or the publish fails with an authentication error.
+`npm trust list @risinghq/solid-motion` shows what is set. The values must match
+exactly, or the publish fails with an authentication error.
 
 ### 4. Check the package metadata
 

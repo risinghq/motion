@@ -4,7 +4,7 @@ Set `drag` and the element follows the pointer. On release it carries on at the
 speed it was let go, then rests.
 
 ```tsx
-import { motion } from "@totallynotdavid/solid-motion";
+import { motion } from "@risinghq/solid-motion";
 
 <motion.div
   drag
@@ -107,7 +107,7 @@ released. `dragTransition` takes the inertia options, for example
 drag from a pointer event on any other element, such as a handle.
 
 ```tsx
-import { createDragControls, motion } from "@totallynotdavid/solid-motion";
+import { createDragControls, motion } from "@risinghq/solid-motion";
 
 function Sheet() {
   const controls = createDragControls();

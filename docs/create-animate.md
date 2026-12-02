@@ -4,7 +4,7 @@
 that a chart library creates, or elements that you pick by selector.
 
 ```tsx
-import { createAnimate } from "@totallynotdavid/solid-motion";
+import { createAnimate } from "@risinghq/solid-motion";
 
 function Toolbar() {
   const [scope, animate] = createAnimate();

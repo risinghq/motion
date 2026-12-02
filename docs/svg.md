@@ -5,7 +5,7 @@ same way as `motion.div`. Geometry such as `x1`, `x2` and `viewBox` is written
 as attributes.
 
 ```tsx
-import { motion } from "@totallynotdavid/solid-motion";
+import { motion } from "@risinghq/solid-motion";
 
 <svg viewBox="0 0 100 100">
   <motion.line

@@ -67,11 +67,39 @@ produce the same markup.
 | `src/layout-updates.ts`     | Creates layout nodes, and watches DOM changes that move them.         |
 | `src/layout-group.tsx`      | `LayoutGroup`.                                                        |
 
+The files sit flat in `src/`. Each owns one feature, and the imports between
+them follow the tree above, so folders would add paths without adding a
+boundary.
+
 ## Boundaries
 
 - Animations start inside `frame.update`, so they read the frame's clock.
 - `createMotion` and `createAnimate` share one value store per element, so they
   never bind two `MotionValue`s to the same property.
+
+## Performance
+
+`motion-dom` runs an animation on the compositor, through WAAPI, when the
+value's owner allows it. The value store's adapter is that owner for every value
+it creates on an HTML element. Opacity, filter and clip-path then run as WAAPI
+animations, and independent transforms such as `x` and `scale` run together as
+one WAAPI transform animation. The `MotionValue` hears only where an animation
+ends or is stopped.
+
+These stay on the main thread, frame by frame:
+
+- Any value of an element with `onUpdate`, which needs every frame.
+- Any value of an element that paints itself: one with `layout`, `layoutId` or
+  `transformTemplate`. It builds its whole style from every value each frame.
+- Values passed through `style`. The caller reads them with `get()`, so they
+  stay live.
+- SVG values. The adapter is HTML only.
+- Inertia, `repeatDelay`, `repeatType: "mirror"` and `damping: 0`. `motion-dom`
+  decides this per animation. Springs run on WAAPI as `linear()` easing.
+
+Stagger delays read sibling order from the document. A registry sorts its
+children once per task, not once per child, and skips the sort when the delay is
+the same for every child.
 
 ## Shared state
 

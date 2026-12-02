@@ -4,7 +4,7 @@
 to `style` to drive an element from scrolling.
 
 ```tsx
-import { createScroll, motion } from "@totallynotdavid/solid-motion";
+import { createScroll, motion } from "@risinghq/solid-motion";
 
 function ProgressBar() {
   const { scrollYProgress } = createScroll();
@@ -54,7 +54,7 @@ server there is nothing to measure and the values stay at 0.
 runs. Until they return an element, nothing is measured.
 
 ```tsx
-import { createScroll, motion } from "@totallynotdavid/solid-motion";
+import { createScroll, motion } from "@risinghq/solid-motion";
 import { createSignal } from "solid-js";
 
 function Panel() {

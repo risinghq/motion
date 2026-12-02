@@ -84,5 +84,6 @@ For the code layout, read [Architecture](../docs/architecture.md).
 
 ## Releases
 
-Maintainers publish with a tag. See [Releasing](releasing.md). A push to `main`
-that changes the site publishes it. See [Deploying the site](deploying.md).
+Maintainers publish with a tag. See [Releasing](releasing.md). A push to
+`master` that changes the site deploys it. See
+[Deploying the site](deploying.md).

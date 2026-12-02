@@ -3,7 +3,7 @@
 `MotionConfig` sets defaults for every motion element inside it.
 
 ```tsx
-import { MotionConfig, motion } from "@totallynotdavid/solid-motion";
+import { MotionConfig, motion } from "@risinghq/solid-motion";
 
 <MotionConfig reducedMotion="user" transition={{ duration: 0.2 }}>
   <motion.div animate={{ opacity: 1 }} />
@@ -73,7 +73,7 @@ motion is in effect for this part of the tree: the nearest `MotionConfig`'s
 Unlike `useReducedMotion`, it follows `"always"` and `"never"`.
 
 ```tsx
-import { useReducedMotionConfig } from "@totallynotdavid/solid-motion";
+import { useReducedMotionConfig } from "@risinghq/solid-motion";
 
 function Parallax() {
   const reduced = useReducedMotionConfig();
@@ -89,7 +89,7 @@ package listens to the query once, not once per element. On the server it is
 `false`.
 
 ```tsx
-import { useReducedMotion } from "@totallynotdavid/solid-motion";
+import { useReducedMotion } from "@risinghq/solid-motion";
 
 function Hero() {
   const reduced = useReducedMotion();

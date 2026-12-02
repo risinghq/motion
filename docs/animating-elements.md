@@ -5,7 +5,7 @@
 `onClick` and `children`, go to the element.
 
 ```tsx
-import { motion } from "@totallynotdavid/solid-motion";
+import { motion } from "@risinghq/solid-motion";
 import { createSignal } from "solid-js";
 
 function Panel() {
@@ -142,7 +142,7 @@ leaves its animation to the controls, and you start it from anywhere, such as an
 event handler. A call can be awaited.
 
 ```tsx
-import { createAnimationControls, motion } from "@totallynotdavid/solid-motion";
+import { createAnimationControls, motion } from "@risinghq/solid-motion";
 
 function Shaker() {
   const controls = createAnimationControls();
