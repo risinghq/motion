@@ -13,12 +13,12 @@
     "spring"
   ],
   "homepage": "https://solid-motion.rising.sh",
-  "bugs": "https://github.com/risinghq/solid-motion/issues",
+  "bugs": "https://github.com/risinghq/motion/issues",
   "license": "MIT",
   "author": "David Duran",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/risinghq/solid-motion.git"
+    "url": "git+https://github.com/risinghq/motion.git"
   },
   "workspaces": [
     "site"

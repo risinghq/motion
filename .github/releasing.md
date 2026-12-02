@@ -64,7 +64,7 @@ Or run the same from a terminal, logged in as a package owner:
 
 ```sh
 npm trust github @risinghq/solid-motion \
-  --file release.yml --repo risinghq/solid-motion --env npm \
+  --file release.yml --repo risinghq/motion --env npm \
   --allow-publish
 ```
 
