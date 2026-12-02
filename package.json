@@ -1,6 +1,6 @@
 {
   "name": "@risinghq/solid-motion",
-  "version": "0.1.2",
+  "version": "0.0.1",
   "private": false,
   "description": "Animation primitives for Solid 2, built on motion-dom.",
   "keywords": [
@@ -12,7 +12,7 @@
     "solid-js",
     "spring"
   ],
-  "homepage": "https://solid-motion.rising.sh",
+  "homepage": "https://opensource.rising.sh/solid-motion/",
   "bugs": "https://github.com/risinghq/motion/issues",
   "license": "MIT",
   "author": "David Duran",

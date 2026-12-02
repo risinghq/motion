@@ -6,5 +6,12 @@
     "directory": "./dist",
     "not_found_handling": "404-page",
   },
-  "routes": [{ "pattern": "solid-motion.rising.sh", "custom_domain": true }],
+  // opensource.rising.sh is the rising-opensource Worker's custom domain. A
+  // route on the same host takes precedence, so this path reaches this Worker.
+  "routes": [
+    {
+      "pattern": "opensource.rising.sh/solid-motion*",
+      "zone_name": "rising.sh",
+    },
+  ],
 }
