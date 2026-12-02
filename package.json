@@ -61,7 +61,7 @@
     "@solidjs/vite-plugin": "^3.0.0-next.57",
     "@solidjs/web": "^2.0.0-rc.21",
     "jsdom": "^31.0.0",
-    "oxfmt": "^0.78.0",
+    "oxfmt": "^0.80.0",
     "oxlint": "^1.93.0",
     "solid-js": "^2.0.0-rc.21",
     "typescript": "^7.0.2",
