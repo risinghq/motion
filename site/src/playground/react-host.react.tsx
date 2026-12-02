@@ -1,5 +1,5 @@
 /** @jsxImportSource react */
-import { MotionConfig } from "motion/react";
+import { LayoutGroup, MotionConfig } from "motion/react";
 import type { ComponentType } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
@@ -15,7 +15,10 @@ export function mount<P>(
   flushSync(() =>
     root.render(
       <MotionConfig reducedMotion={reduced ? "always" : "never"}>
-        <Demo p={p} />
+        {/* See SolidStage: the two panes share one projection tree. */}
+        <LayoutGroup id="react">
+          <Demo p={p} />
+        </LayoutGroup>
       </MotionConfig>,
     ),
   );

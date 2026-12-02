@@ -1,4 +1,4 @@
-import { MotionConfig } from "@risinghq/solid-motion";
+import { LayoutGroup, MotionConfig } from "@risinghq/solid-motion";
 import type { JSX } from "@solidjs/web";
 import type { ComponentType } from "react";
 import {
@@ -49,8 +49,14 @@ export function SolidStage<P>(props: {
       style={{ height: `${props.height}px` }}
     >
       <MotionConfig reducedMotion={props.reduced ? "always" : "never"}>
-        {/* The demo reads its values once. The frame starts it over on a change. */}
-        {untrack(() => props.Demo({ p: props.p }))}
+        {/*
+         * Both libraries run on motion-dom's one projection tree, which pairs
+         * elements by layoutId. The group keeps each pane's ids to itself.
+         */}
+        <LayoutGroup id="solid">
+          {/* The demo reads its values once. The frame starts it over on a change. */}
+          {untrack(() => props.Demo({ p: props.p }))}
+        </LayoutGroup>
       </MotionConfig>
     </div>
   );
