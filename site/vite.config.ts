@@ -38,6 +38,7 @@ export default defineConfig(({ mode }) => ({
     folio({
       title: "solid-motion",
       version: pkg.version,
+      url: pkg.homepage,
       description:
         "Animation primitives for Solid 2. Run every example, change its values, and compare it with motion/react.",
       docs: "../docs",
