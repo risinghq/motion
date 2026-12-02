@@ -1,9 +1,11 @@
 import {
   frame,
+  getValueTransition,
   type MotionValue,
   type ValueKeyframesDefinition,
 } from "motion-dom";
 
+import { pathKeys, pathOf, startPath } from "./path";
 import type { LayoutOptions } from "./projection";
 import type { MergedTarget } from "./target";
 import type { AnimationDefinition, Transition } from "./types";
@@ -201,22 +203,11 @@ export function createMotionController(
     frame.update(() => {
       if (generationAtStart !== generation || !store) return;
 
-      for (const change of work.changes) {
-        const animation = store.animate(
-          change.key,
-          change.value,
-          passTransition(change.transition, pass),
-        );
-
-        if (!animation) {
-          // `store.animate()` took this pair through `value.start()` even
-          // though motion resolved it instantly with nothing to hand back.
-          // Claiming it anyway notifies whoever held it before. This pass has
-          // nothing left to wait on for this key.
-          claim(element, change.key, () => undefined);
-          continue;
-        }
-
+      const track = (
+        keys: readonly string[],
+        animation: { finished: Promise<unknown> },
+        interrupt?: VoidFunction,
+      ) => {
         pending += 1;
 
         let keyDone = false;
@@ -236,7 +227,36 @@ export function createMotionController(
         // counts as done the same way its own `finished` resolving naturally
         // would have.
         animation.finished.catch(() => undefined).finally(finishKey);
-        claim(element, change.key, finishKey);
+        for (const key of keys) {
+          claim(element, key, () => {
+            if (!keyDone) interrupt?.();
+            finishKey();
+          });
+        }
+      };
+
+      const path = startPathChange(work.changes, pass, store);
+      if (path) track(pathKeys, path, () => path.stop());
+
+      for (const change of work.changes) {
+        if (path && (change.key === "x" || change.key === "y")) continue;
+
+        const animation = store.animate(
+          change.key,
+          change.value,
+          passTransition(change.transition, pass),
+        );
+
+        if (!animation) {
+          // `store.animate()` took this pair through `value.start()` even
+          // though motion resolved it instantly with nothing to hand back.
+          // Claiming it anyway notifies whoever held it before. This pass has
+          // nothing left to wait on for this key.
+          claim(element, change.key, () => undefined);
+          continue;
+        }
+
+        track([change.key], animation);
       }
 
       // Motion resolves instant targets without creating an animation at all,
@@ -319,6 +339,25 @@ function passTransition(
     ...(pass.delay ? { delay: own + pass.delay } : undefined),
     ...(pass.skipAnimations ? { skipAnimations: true } : undefined),
   } as Transition;
+}
+
+/**
+ * Starts x and y along `transition.path` when the pass changes either and its
+ * x transition names a path. Reduced motion gives x `{ type: false }`, and
+ * skipped animations jump, so neither takes the path.
+ */
+function startPathChange(
+  changes: readonly ValueChange[],
+  pass: MotionPass,
+  store: ValueStore,
+) {
+  if (pass.skipAnimations) return undefined;
+  const x = changes.find((change) => change.key === "x");
+  const y = changes.find((change) => change.key === "y");
+  const transition = passTransition((x ?? y)?.transition, pass);
+  const path = pathOf(getValueTransition(transition, "x"));
+  if (!path) return undefined;
+  return startPath(path, store, x?.value, y?.value, transition);
 }
 
 interface ValueChange {

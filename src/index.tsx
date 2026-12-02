@@ -7,7 +7,13 @@ export {
   type AnimateSegment,
   type AnimateSequence,
   type AnimateTarget,
+  type SegmentOptions,
+  type SequenceOptions,
+  type SequenceTime,
 } from "./create-animate";
+// A curved path for `transition.path`. Reuse one `arc()` per element: it
+// remembers which side it bulged to last.
+export { arc, type ArcOptions, type MotionPath } from "motion-dom";
 export {
   createAnimationControls,
   type AnimationControls,

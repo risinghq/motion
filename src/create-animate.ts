@@ -1,23 +1,37 @@
 import {
+  animateSingleValue,
   frame,
+  getValueTransition,
   GroupAnimationWithThen,
+  isMotionValue,
   positionalKeys,
   resolveElements,
   type AnimationPlaybackControlsWithThen,
   type ElementOrSelector,
+  type MotionValue,
   type TimelineWithFallback,
+  type ValueAnimationTransition,
   type ValueKeyframesDefinition,
 } from "motion-dom";
 import { createSignal, onCleanup } from "solid-js";
 
 import { useMotionConfig } from "./config";
+import { pathKeys, pathOf, startPath } from "./path";
 import { useReducedMotion } from "./reduced-motion";
+import {
+  compileSequence,
+  valueKey,
+  type SequenceOptions,
+  type SequenceSegment,
+} from "./sequence";
 import type {
   MotionConfigState,
   TargetAndTransition,
   Transition,
 } from "./types";
 import { claim, sharedValueStore, type ValueStore } from "./values";
+
+export type { SegmentOptions, SequenceOptions, SequenceTime } from "./sequence";
 
 /** A Solid ref whose current element is also the root for selector targets. */
 export type AnimateScope<T extends Element = HTMLElement> = ((
@@ -28,22 +42,41 @@ export type AnimateScope<T extends Element = HTMLElement> = ((
 
 export type AnimateTarget = ElementOrSelector;
 
-export type AnimateSegment = readonly [
-  target: AnimateTarget,
-  definition: TargetAndTransition,
-];
+/**
+ * One entry of a sequence: `[target, definition, options?]`,
+ * `[motionValue, keyframes, options?]`, a label, `{ name, at }`, or a nested
+ * `{ sequence, at }`. `options.at` places the segment on the sequence's clock.
+ */
+export type AnimateSegment = SequenceSegment<AnimateTarget>;
 
 /**
- * Segments run in order, with each one waiting for the previous one to finish.
+ * Segments run one after another unless `at` places them elsewhere on the
+ * sequence's clock.
  */
 export type AnimateSequence = readonly AnimateSegment[];
+
+type ValueKeyframes<V> = V | readonly (V | null)[];
 
 export interface AnimateFunction {
   (
     target: AnimateTarget,
     definition: TargetAndTransition,
   ): AnimationPlaybackControlsWithThen;
-  (sequence: AnimateSequence): AnimationPlaybackControlsWithThen;
+  (
+    sequence: AnimateSequence,
+    options?: SequenceOptions,
+  ): AnimationPlaybackControlsWithThen;
+  /** Animates a number and reports each frame through `options.onUpdate`. */
+  (
+    from: number,
+    keyframes: ValueKeyframes<number>,
+    options?: ValueAnimationTransition<number>,
+  ): AnimationPlaybackControlsWithThen;
+  <V extends string | number>(
+    value: MotionValue<V>,
+    keyframes: ValueKeyframes<V>,
+    options?: ValueAnimationTransition<V>,
+  ): AnimationPlaybackControlsWithThen;
 }
 
 /**
@@ -58,27 +91,28 @@ function storeFor(element: Element): ValueStore {
 }
 
 /**
- * Element lists are arrays too, so a non-empty sequence is identified by
- * nested tuples. An empty array is ambiguous by shape alone (it fits both
- * overloads), so it is resolved by arity instead, the same way the two
- * `AnimateFunction` overloads are: a sequence call never passes `definition`.
+ * Element lists are arrays too. A sequence holds tuples, labels and plain
+ * objects; an element list holds only nodes. An empty array fits both, and is
+ * resolved by arity the way the overloads are: a target call passes a
+ * definition.
  */
 function isSequence(
-  targetOrSequence: AnimateTarget | AnimateSequence,
-  definition: TargetAndTransition | undefined,
+  targetOrSequence: unknown,
+  definition: unknown,
 ): targetOrSequence is AnimateSequence {
   if (!Array.isArray(targetOrSequence)) return false;
   if (targetOrSequence.length === 0) return definition === undefined;
-  return targetOrSequence.some((entry) => Array.isArray(entry));
+  return targetOrSequence.some(
+    (entry) =>
+      typeof entry === "string" ||
+      Array.isArray(entry) ||
+      (typeof entry === "object" && entry !== null && !("nodeType" in entry)),
+  );
 }
 
 /**
  * Reduced motion disables positional animation, while `skipAnimations` tells
- * motion-dom to apply the target immediately. Both, and the fallback
- * transition, are read from `config` here rather than passed down as
- * precomputed values: a segment that starts after a live config change (a
- * sequence's later segments, chiefly) has to see that change, not whatever
- * was current when `animate()` was first called.
+ * motion-dom to apply the target immediately.
  */
 function resolveTransition(
   key: string,
@@ -99,8 +133,7 @@ function resolveTransition(
 }
 
 /**
- * Proxy controls to the current animation. It is created on the update frame,
- * and sequences replace it as each segment finishes.
+ * Proxy controls to the group animation, which is created on the update frame.
  *
  * A caller can reach for these controls in the same tick as `animate()`,
  * before that frame has run and `getActive()` has anything to return.
@@ -221,42 +254,35 @@ function resolveScopedElements(
 }
 
 /**
- * Resolve targets now so selector scope is stable. Defer animation creation to
- * motion-dom's frame update so it receives the current frame time.
+ * Registers an animation the call waits on. `owner` and `keys` name what it
+ * drives, so a later call on them takes it over. `interrupt` stops an
+ * animation that `MotionValue.start()` does not stop by itself, such as a
+ * path setting x and y from outside them.
  */
-function runTarget(
-  target: AnimateTarget,
-  definition: TargetAndTransition,
-  current: Element | undefined,
-  config: MotionConfigState,
-  prefersReducedMotion: () => boolean,
+type Register = (
+  owner: object,
+  keys: readonly string[],
+  animation: AnimationPlaybackControlsWithThen | undefined,
+  interrupt?: VoidFunction,
+) => void;
+
+/**
+ * Runs `start` on motion-dom's update frame, so every animation it creates
+ * reads that frame's clock, and settles once all of them have finished or
+ * been taken over. `onSettled` runs only when they finish, not on `stop()`.
+ */
+function runAnimations(
+  start: (register: Register) => void,
+  onSettled: VoidFunction,
 ): AnimationPlaybackControlsWithThen {
-  const elements = resolveScopedElements(target, current);
-  const { transition, transitionEnd, ...values } = definition;
-
-  const applyTransitionEnd = (): void => {
-    if (!transitionEnd) return;
-    for (const element of elements) {
-      const store = storeFor(element);
-      for (const [key, value] of Object.entries(transitionEnd)) {
-        store.set(key, value);
-      }
-    }
-  };
-
   let active: GroupAnimationWithThen | undefined;
   let settle: VoidFunction | undefined;
   let applyPending: VoidFunction = () => undefined;
 
-  // How many (element, key) pairs this call is still waiting on. A pair only
-  // counts once it actually starts animating (a key motion resolves
-  // instantly never joins `animations`, so it plays no part here), and only
-  // ever counts down once: whichever happens first between the animation's
-  // own `finished` resolving naturally and a later call claiming that same
-  // pair away marks it done, and the other is then a no-op. Waiting for this
-  // to reach zero, rather than tying completion to any single pair, is what
-  // keeps one property being reclaimed from resolving the whole call while
-  // its other properties are still animating under `active`.
+  // How many animations this call is still waiting on. Each counts down
+  // once, whichever comes first: its own `finished`, or a later call claiming
+  // what it drives. motion-dom's `MotionValue.start` stops the animation it
+  // replaces without settling its `finished`, so the claim is what reports it.
   let pending = 0;
 
   const finished = new Promise<void>((resolve) => {
@@ -266,63 +292,43 @@ function runTarget(
       if (!settle) return;
 
       const animations: AnimationPlaybackControlsWithThen[] = [];
-      for (const element of elements) {
-        const store = storeFor(element);
-        for (const [key, value] of Object.entries(values)) {
-          if (value === undefined || value === null) continue;
-
-          const animation = store.animate(
-            key,
-            value as ValueKeyframesDefinition,
-            resolveTransition(key, transition, config, prefersReducedMotion),
-          );
-
-          if (!animation) {
-            // `store.animate()` called `value.start()` on this pair, which takes
-            // it from whoever was driving it even though motion resolved the
-            // target instantly. Claiming it anyway lets that notification reach
-            // them. This call has nothing left to wait on for this key.
-            claim(element, key, () => undefined);
-            continue;
-          }
-
-          animations.push(animation);
-          pending += 1;
-
-          let keyDone = false;
-          const finishKey = () => {
-            if (keyDone) return;
-            keyDone = true;
-            pending -= 1;
-            if (pending > 0 || !settle) return;
-            applyTransitionEnd();
-            settle();
-          };
-
-          // A later `animate()` call for this same element/property steals
-          // the `MotionValue` this one just started animating (motion-dom's
-          // own `MotionValue.start` stops whatever animation was already
-          // running on it) without ever settling that animation's own
-          // `finished`. Registering the claim here lets the newer call mark
-          // this pair done the moment that happens, the same way its own
-          // `finished` resolving naturally would have.
-          animation.finished.catch(() => undefined).finally(finishKey);
-          claim(element, key, finishKey);
+      start((owner, keys, animation, interrupt) => {
+        if (!animation) {
+          // motion resolved this target instantly, but `value.start()` still
+          // took the value from whoever drove it. The claim tells them.
+          for (const key of keys) claim(owner, key, () => undefined);
+          return;
         }
-      }
 
-      // Motion resolves an instant target (an empty selector, a definition
-      // with nothing animatable, or a skipped transition) without creating an
-      // animation at all, but it still applies the final value on a
-      // `frame.update` it schedules from right here, one frame out. Settling
-      // on this same frame would let `transitionEnd` land before that write,
-      // only for it to be overwritten the moment motion's own deferred update
-      // runs. Queuing this settlement the same way, from inside the same
-      // callback, puts it after motion's write in that next frame's queue.
+        animations.push(animation);
+        pending += 1;
+
+        let done = false;
+        const finishOne = () => {
+          if (done) return;
+          done = true;
+          pending -= 1;
+          if (pending > 0 || !settle) return;
+          onSettled();
+          settle();
+        };
+        const superseded = () => {
+          if (!done) interrupt?.();
+          finishOne();
+        };
+
+        animation.finished.catch(() => undefined).finally(finishOne);
+        for (const key of keys) claim(owner, key, superseded);
+      });
+
+      // Motion resolves an instant target without creating an animation, but
+      // applies the final value on a `frame.update` it schedules from here.
+      // Settling on this frame would let `transitionEnd` land before that
+      // write, so settle on the next update, queued behind motion's.
       if (animations.length === 0) {
         frame.update(() => {
           if (!settle) return;
-          applyTransitionEnd();
+          onSettled();
           settle();
         });
         return;
@@ -348,43 +354,183 @@ function runTarget(
   return controls;
 }
 
-function runSequence(
-  sequence: AnimateSequence,
+function applyValues(
+  elements: readonly Element[],
+  values: Record<string, unknown> | undefined,
+): void {
+  if (!values) return;
+  for (const element of elements) {
+    const store = storeFor(element);
+    for (const [key, value] of Object.entries(values)) {
+      store.set(key, value as string | number);
+    }
+  }
+}
+
+/**
+ * Resolve targets now so selector scope is stable. Animations start on the
+ * update frame (see `runAnimations`).
+ */
+function runTarget(
+  target: AnimateTarget,
+  definition: TargetAndTransition,
   current: Element | undefined,
   config: MotionConfigState,
   prefersReducedMotion: () => boolean,
 ): AnimationPlaybackControlsWithThen {
-  let active: AnimationPlaybackControlsWithThen | undefined;
-  let stopped = false;
+  const elements = resolveScopedElements(target, current);
+  const { transition, transitionEnd, ...values } = definition;
+  const targetValues = values as Record<string, unknown>;
 
-  const finished = (async () => {
-    for (const [target, definition] of sequence) {
-      if (stopped) return;
-      active = runTarget(
-        target,
-        definition,
-        current,
+  return runAnimations(
+    (register) => {
+      const xTransition = resolveTransition(
+        "x",
+        transition,
         config,
         prefersReducedMotion,
       );
-      // Segments run in order by contract (see `AnimateSequence`): each one
-      // has to settle before the next starts, so this cannot become a
-      // `Promise.all()` without collapsing the sequence into one that runs
-      // every segment at once.
-      // eslint-disable-next-line no-await-in-loop
-      await active.finished.catch(() => undefined);
-    }
-  })();
+      const path =
+        ("x" in targetValues || "y" in targetValues) &&
+        !(xTransition as { skipAnimations?: boolean } | undefined)
+          ?.skipAnimations
+          ? pathOf(getValueTransition(xTransition, "x"))
+          : undefined;
 
-  const [controls] = delegatedControls(
-    finished,
-    () => active,
+      for (const element of elements) {
+        const store = storeFor(element);
+
+        if (path) {
+          const animation = startPath(
+            path,
+            store,
+            targetValues.x as ValueKeyframesDefinition | undefined,
+            targetValues.y as ValueKeyframesDefinition | undefined,
+            xTransition,
+          );
+          register(element, pathKeys, animation, () => animation?.stop());
+        }
+
+        for (const [key, value] of Object.entries(targetValues)) {
+          if (value === undefined || value === null) continue;
+          if (path && (key === "x" || key === "y")) continue;
+
+          register(
+            element,
+            [key],
+            store.animate(
+              key,
+              value as ValueKeyframesDefinition,
+              resolveTransition(key, transition, config, prefersReducedMotion),
+            ),
+          );
+        }
+      }
+    },
+    () => applyValues(elements, transitionEnd),
+  );
+}
+
+/**
+ * Compiles the sequence onto one clock and starts one animation per element
+ * and property, all as long as the sequence.
+ */
+function runSequence(
+  sequence: AnimateSequence,
+  options: SequenceOptions,
+  current: Element | undefined,
+  config: MotionConfigState,
+  prefersReducedMotion: () => boolean,
+): AnimationPlaybackControlsWithThen {
+  const { tracks, transitionEnd } = compileSequence(
+    sequence,
+    options,
+    (target: AnimateTarget) => resolveScopedElements(target, current),
+  );
+
+  // Nothing to start, so nothing to wait a frame for.
+  if (tracks.size === 0) {
+    return delegatedControls(
+      Promise.resolve(),
+      () => undefined,
+      () => undefined,
+    )[0];
+  }
+
+  return runAnimations(
+    (register) => {
+      for (const [subject, byKey] of tracks) {
+        if (isMotionValue(subject)) {
+          const track = byKey.get(valueKey)!;
+          register(
+            subject,
+            [valueKey],
+            animateSingleValue(
+              subject,
+              track.keyframes as never,
+              resolveTransition(
+                valueKey,
+                track.transition,
+                config,
+                prefersReducedMotion,
+              ) as ValueAnimationTransition,
+            ),
+          );
+          continue;
+        }
+
+        const store = storeFor(subject);
+        for (const [key, track] of byKey) {
+          register(
+            subject,
+            [key],
+            store.animate(
+              key,
+              track.keyframes as ValueKeyframesDefinition,
+              resolveTransition(
+                key,
+                track.transition,
+                config,
+                prefersReducedMotion,
+              ),
+            ),
+          );
+        }
+      }
+    },
     () => {
-      stopped = true;
-      active?.stop();
+      for (const [elements, values] of transitionEnd) {
+        applyValues(elements, values);
+      }
     },
   );
-  return controls;
+}
+
+/** Animates a number or a `MotionValue` that no element owns. */
+function runValue(
+  from: number | MotionValue,
+  keyframes: ValueKeyframes<string | number>,
+  options: ValueAnimationTransition | undefined,
+  config: MotionConfigState,
+): AnimationPlaybackControlsWithThen {
+  const transition = (
+    config.skipAnimations ? { ...options, skipAnimations: true } : options
+  ) as ValueAnimationTransition;
+
+  return runAnimations(
+    (register) => {
+      const animation = animateSingleValue(
+        from as MotionValue,
+        keyframes as never,
+        transition,
+      );
+      // A number gets a fresh value each call, so only a shared `MotionValue`
+      // can be taken over.
+      if (isMotionValue(from)) register(from, [valueKey], animation);
+      else register({}, [], animation);
+    },
+    () => undefined,
+  );
 }
 
 /** Create a Solid ref and an imperative animation function for its scope. */
@@ -421,24 +567,37 @@ export function createAnimate<T extends Element = HTMLElement>(): [
   });
 
   const animate = ((
-    targetOrSequence: AnimateTarget | AnimateSequence,
-    definition?: TargetAndTransition,
+    subject: AnimateTarget | AnimateSequence | number | MotionValue,
+    definition?: unknown,
+    options?: ValueAnimationTransition,
   ): AnimationPlaybackControlsWithThen => {
     const current = element();
 
-    // `config` and `prefersReducedMotion` are handed down as-is rather than
-    // resolved to booleans here: a sequence's later segments start well
-    // after this call returns, and need whatever `MotionConfig` says at that
-    // later point, not a snapshot from before the sequence even began.
-    const result = isSequence(targetOrSequence, definition)
-      ? runSequence(targetOrSequence, current, config, prefersReducedMotion)
-      : runTarget(
-          targetOrSequence,
-          definition!,
-          current,
-          config,
-          prefersReducedMotion,
-        );
+    let result: AnimationPlaybackControlsWithThen;
+    if (typeof subject === "number" || isMotionValue(subject)) {
+      result = runValue(
+        subject,
+        definition as ValueKeyframes<string | number>,
+        options,
+        config,
+      );
+    } else if (isSequence(subject, definition)) {
+      result = runSequence(
+        subject,
+        (definition as SequenceOptions | undefined) ?? {},
+        current,
+        config,
+        prefersReducedMotion,
+      );
+    } else {
+      result = runTarget(
+        subject as AnimateTarget,
+        definition as TargetAndTransition,
+        current,
+        config,
+        prefersReducedMotion,
+      );
+    }
 
     track(result);
     return result;

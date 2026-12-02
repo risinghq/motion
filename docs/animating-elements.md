@@ -133,6 +133,33 @@ with `initial={false}`, only `onAnimationComplete` is called.
 `delay`, `type: "spring"` with `stiffness` and `damping`, and the other options
 in the [Motion documentation](https://motion.dev/docs/react-transitions).
 
+### Curved paths
+
+`path: arc()` moves `x` and `y` along a curve instead of a straight line. The
+`transition` of `x` decides the timing for both.
+
+```tsx
+import { arc, motion } from "@risinghq/solid-motion";
+
+function Ball(props: { x: number; y: number }) {
+  const path = arc({ strength: 0.5 });
+
+  return (
+    <motion.div
+      animate={{ x: props.x, y: props.y }}
+      transition={{ duration: 0.8, path }}
+    />
+  );
+}
+```
+
+Create one `arc()` per element. It remembers which side of the screen it bent
+to, so a move back bends on the same side. `strength` sets how far it bends,
+`peak` where along the move the bend is deepest, `direction: "cw"` or `"ccw"`
+fixes the side, and `rotate: true` turns the element along the curve. A later
+animation of `x` or `y` stops the curve. Under reduced motion the element jumps,
+as any move does.
+
 <!-- island path -->
 
 ## Controls

@@ -118,7 +118,8 @@ export function releaseValueStore(element: Element, store: ValueStore): void {
 }
 
 /**
- * Track the current claimant for each element-property pair. A later claim
+ * Track the current claimant for each owner-property pair. The owner is an
+ * element, or a `MotionValue` that `animate()` drives directly. A later claim
  * notifies the earlier caller instead of leaving it waiting on a `MotionValue`
  * that `MotionValue.start()` stopped.
  *
@@ -126,17 +127,17 @@ export function releaseValueStore(element: Element, store: ValueStore): void {
  * stops the previous animation when a new call starts on the same value but
  * does not settle its `finished`, so both paths must share the registry.
  */
-const claims = new WeakMap<Element, Map<string, VoidFunction>>();
+const claims = new WeakMap<object, Map<string, VoidFunction>>();
 
 export function claim(
-  element: Element,
+  owner: object,
   key: string,
   onSuperseded: VoidFunction,
 ): void {
-  let byKey = claims.get(element);
+  let byKey = claims.get(owner);
   if (!byKey) {
     byKey = new Map();
-    claims.set(element, byKey);
+    claims.set(owner, byKey);
   }
   byKey.get(key)?.();
   byKey.set(key, onSuperseded);
