@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from "@totallynotdavid/solid-motion";
+import { AnimatePresence, motion } from "@risinghq/solid-motion";
 import { createSignal } from "solid-js";
 
 import { defineDemo, type DemoProps } from "../playground/demo";

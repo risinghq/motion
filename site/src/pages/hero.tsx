@@ -1,4 +1,4 @@
-import { MotionConfig } from "@totallynotdavid/solid-motion";
+import { MotionConfig } from "@risinghq/solid-motion";
 import { createSignal, Show } from "solid-js";
 
 import { Code } from "../playground/code";

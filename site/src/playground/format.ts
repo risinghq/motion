@@ -81,7 +81,7 @@ export function openTag(
 export type Library = "solid" | "react";
 
 const packages: Record<Library, string> = {
-  solid: "@totallynotdavid/solid-motion",
+  solid: "@risinghq/solid-motion",
   react: "motion/react",
 };
 

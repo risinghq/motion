@@ -1,4 +1,4 @@
-import { motion } from "@totallynotdavid/solid-motion";
+import { motion } from "@risinghq/solid-motion";
 import { For } from "solid-js";
 
 const list = { visible: { transition: { staggerChildren: 0.05 } } };

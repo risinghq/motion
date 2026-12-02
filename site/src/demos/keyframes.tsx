@@ -1,4 +1,4 @@
-import { motion } from "@totallynotdavid/solid-motion";
+import { motion } from "@risinghq/solid-motion";
 
 import { defineDemo, type DemoProps } from "../playground/demo";
 import { openTag, withImport } from "../playground/format";

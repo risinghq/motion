@@ -4,7 +4,7 @@
     "types": ["vite/client", "node"],
     "rootDir": "..",
     "paths": {
-      "@totallynotdavid/solid-motion": ["../src/index.tsx"]
+      "@risinghq/solid-motion": ["../src/index.tsx"]
     }
   },
   "include": ["src/**/*", "tests/**/*", "*.ts"]

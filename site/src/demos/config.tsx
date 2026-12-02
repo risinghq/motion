@@ -1,4 +1,4 @@
-import { MotionConfig, motion } from "@totallynotdavid/solid-motion";
+import { MotionConfig, motion } from "@risinghq/solid-motion";
 
 import { defineDemo, type DemoProps } from "../playground/demo";
 import { literal, withImport, type Library } from "../playground/format";

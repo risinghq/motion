@@ -19,7 +19,7 @@ export default defineConfig({
       description:
         "Animation primitives for Solid 2. Run every example, change its values, and compare it with motion/react.",
       docs: "../docs",
-      repository: "https://github.com/totallynotdavid/solid-motion",
+      repository: "https://github.com/risinghq/solid-motion",
       islands: "src/islands.ts",
     }),
     solid({ exclude: reactFiles }),
@@ -27,7 +27,7 @@ export default defineConfig({
   ],
   resolve: {
     alias: {
-      "@totallynotdavid/solid-motion": fileURLToPath(
+      "@risinghq/solid-motion": fileURLToPath(
         new URL("../src/index.tsx", import.meta.url),
       ),
     },

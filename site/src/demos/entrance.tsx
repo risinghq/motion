@@ -1,4 +1,4 @@
-import { motion } from "@totallynotdavid/solid-motion";
+import { motion } from "@risinghq/solid-motion";
 
 import { defineDemo, type DemoProps } from "../playground/demo";
 import { openTag } from "../playground/format";
@@ -51,7 +51,7 @@ export default defineDemo<EntranceParams>({
   React: () => import("./entrance.react"),
   code: {
     solid: (p) =>
-      `import { motion } from "@totallynotdavid/solid-motion";\n\n${openTag("motion.div", entranceProps(p), { selfClose: true })}`,
+      `import { motion } from "@risinghq/solid-motion";\n\n${openTag("motion.div", entranceProps(p), { selfClose: true })}`,
     react: (p) =>
       `import { motion } from "motion/react";\n\n${openTag("motion.div", entranceProps(p), { selfClose: true })}`,
   },

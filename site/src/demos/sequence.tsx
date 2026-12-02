@@ -1,4 +1,4 @@
-import { createAnimate } from "@totallynotdavid/solid-motion";
+import { createAnimate } from "@risinghq/solid-motion";
 import { onSettled } from "solid-js";
 
 import { defineDemo, type DemoProps } from "../playground/demo";

@@ -1,4 +1,4 @@
-import { createScroll, motion } from "@totallynotdavid/solid-motion";
+import { createScroll, motion } from "@risinghq/solid-motion";
 import { createSignal } from "solid-js";
 
 import { defineDemo, type DemoProps } from "../playground/demo";

@@ -1,5 +1,5 @@
+import { MotionConfig } from "@risinghq/solid-motion";
 import type { JSX } from "@solidjs/web";
-import { MotionConfig } from "@totallynotdavid/solid-motion";
 import type { ComponentType } from "react";
 import {
   createSignal,
