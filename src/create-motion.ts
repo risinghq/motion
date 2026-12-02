@@ -2,10 +2,8 @@ import {
   createEffect,
   createMemo,
   createSignal,
-  getOwner,
   merge,
   onCleanup,
-  runWithOwner,
   untrack,
 } from "solid-js";
 
@@ -96,11 +94,6 @@ export function createMotion<TCustom = unknown>(
   const presence = usePresence();
   const layoutGroup = useLayoutGroupId();
 
-  // Captured before `ref` fires: a ref callback runs outside any reactive
-  // owner, so `onCleanup` called from inside it is silently never scheduled.
-  // Registering a child's cleanup needs this owner handed back in explicitly.
-  const owner = getOwner();
-
   // What `animate={controls}` was last told to do. Everything below reads the
   // options through `options`, where the controls have already been replaced by
   // that definition, so a controlled element is an ordinary element whose
@@ -175,6 +168,11 @@ export function createMotion<TCustom = unknown>(
   // Read once, like the initial target: which keys motion drives describes the
   // element, and only their values are expected to change afterwards.
   const bound = untrack(() => readStyleValues(options().style));
+
+  // Solid 2 forbids `onCleanup` inside a ref callback, so the ref registers
+  // with the parent scope and this body owns the removal.
+  let unregister: VoidFunction | undefined;
+  onCleanup(() => unregister?.());
 
   // Whether the element has a template decides how it paints, so that is fixed
   // at mount. Which template it is stays a live read.
@@ -431,11 +429,9 @@ export function createMotion<TCustom = unknown>(
       // sibling registering from an apply is too late for another sibling's
       // compute in the same mount. Registering here gives every sibling a
       // position before any of them asks for its delay.
-      //
-      // Refs run outside an owner, so cleanup runs under the captured owner.
       if (inherited) {
-        const unregister = inherited.register(node);
-        runWithOwner(owner, () => onCleanup(unregister));
+        unregister?.();
+        unregister = inherited.register(node);
       }
 
       setElement(node);
