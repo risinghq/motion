@@ -1,4 +1,5 @@
 import { render } from "@solidjs/testing-library";
+import { drag } from "motion-dom";
 import { createSignal, flush } from "solid-js";
 import { afterEach, describe, expect, it } from "vitest";
 
@@ -292,6 +293,51 @@ describe("layout", () => {
 
     await settle();
     expect(projectedBox(element)).toEqual(pushed);
+  });
+
+  it("lets another motion-dom renderer drag an element beside a layout node", async () => {
+    const { container } = render(() => (
+      <div>
+        <motion.div class="box" layout />
+        <div class="handle" />
+      </div>
+    ));
+
+    const element = container.querySelector(".box") as HTMLElement;
+    const handle = container.querySelector(".handle") as HTMLElement;
+    stubBox(element, () => ({ left: 0, top: 0, width: 100, height: 100 }));
+    stubBox(handle, () => ({ left: 0, top: 200, width: 100, height: 100 }));
+    await advance(50);
+
+    const pointer = (type: string, y: number) =>
+      new PointerEvent(type, {
+        pointerType: "mouse",
+        isPrimary: true,
+        button: 0,
+        clientX: 50,
+        clientY: y,
+        bubbles: true,
+      });
+
+    // motion-dom's drag paints the handle's inline style from a frame callback
+    // that runs again every time the frame steps are processed.
+    const stop = drag(handle, { axis: "y", momentum: false });
+    handle.dispatchEvent(pointer("pointerdown", 250));
+    for (const y of [260, 280, 300]) {
+      window.dispatchEvent(pointer("pointermove", y));
+      await advance(16);
+    }
+    window.dispatchEvent(pointer("pointerup", 300));
+    await advance(16);
+    stop();
+
+    expect(handle.style.transform).toContain("translateY(50px)");
+    expect(projectedBox(element)).toEqual({
+      left: 0,
+      top: 0,
+      width: 100,
+      height: 100,
+    });
   });
 
   it("keeps the pointer events the caller set on a shared element", async () => {

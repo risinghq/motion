@@ -3,6 +3,7 @@ import {
   createBox,
   type IProjectionNode,
   type Measurements,
+  visualElementStore,
 } from "motion-dom";
 import { flush } from "solid-js";
 
@@ -288,9 +289,14 @@ function movesLayout(record: MutationRecord): boolean {
 
   const name = record.attributeName;
   if (!name) return false;
-  // On an element this package animates, inline style is the frame it just
-  // painted, not a layout change the app made.
-  if (name === "style") return !painted.has(record.target as Element);
+  // On an element a motion-dom renderer animates (this package's, or another's
+  // such as motion/react or drag()), inline style is the frame it just painted,
+  // not a layout change the app made. A commit flushes the shared frame loop, so
+  // counting another renderer's paint as layout repaints it and loops forever.
+  if (name === "style") {
+    const target = record.target as Element;
+    return !painted.has(target) && !visualElementStore.has(target);
+  }
 
   return name === "class" || name === "hidden" || name.startsWith("data-");
 }
