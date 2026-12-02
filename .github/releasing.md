@@ -27,9 +27,11 @@ check the version and the notes file, run `bun run check` and
 
 The first job fails at once when the tag differs from `package.json`, or when
 the first line of the notes file does not name the version. Fix it, delete the
-tag (`git push origin :refs/tags/vX.Y.Z`) and tag again. npm never accepts the
-same version twice, so a version that published cannot be re-released. Bump it
-instead.
+tag (`git push origin :refs/tags/vX.Y.Z`) and tag again.
+
+The publish job skips a version that npm already has, and the GitHub release
+still follows. npm never accepts the same version twice, so a change to a
+published version needs a new version.
 
 ## One-time setup
 
@@ -38,7 +40,10 @@ Do this once per package, and again in a fork that publishes under its own name.
 ### 1. Publish the package once
 
 Trusted publishing is configured on an existing package. Publish the first
-version by hand with `npm publish --access public`, logged in as the owner.
+version by hand with `npm publish --access public`, logged in as the owner. npm
+may hold a new package for review and show a `0.0.0-stage` placeholder until it
+lists the version. Once `npm view` shows the version, push its tag. The workflow
+skips the publish and creates the GitHub release.
 
 ### 2. Create the GitHub environment
 

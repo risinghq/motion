@@ -48,7 +48,7 @@
     "install:browsers": "cd site && bunx playwright install ${CI:+--with-deps} chromium",
     "lint": "oxlint -c .oxlintrc.json --deny-warnings && oxfmt --check",
     "prepack": "tsc -p tsconfig.build.json",
-    "release:publish": "npm publish --access public",
+    "release:publish": "node scripts/release-publish.js",
     "release:tag": "node scripts/release-tag.js",
     "test": "vitest run",
     "test:site": "cd site && bunx vite build && bunx playwright test",
