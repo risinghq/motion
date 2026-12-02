@@ -223,7 +223,10 @@ function createValueStore(
     if (existing) return existing;
 
     // Start empty so the first write refreshes motion's shared transform state.
-    const value = new MotionValue<string | number | undefined>(undefined);
+    // The owner lets motion run eligible values on the compositor.
+    const value = new MotionValue<string | number | undefined>(undefined, {
+      owner: accelerated,
+    });
     const base = readStartValue(element, key, initialValues);
     attach(key, value as MotionValue, base);
     value.jump(base, false);
@@ -271,8 +274,23 @@ function createValueStore(
         render: paint,
 
         measureViewportBox: () => measureViewportBox(element),
+
+        // Read by motion's WAAPI check. `onUpdate` needs every frame in JS.
+        getProps: () => ({ onUpdate: observer }),
       }
     : undefined;
+
+  /**
+   * The owner of the values this store creates. With an owner, motion-dom runs
+   * opacity, filter and clip-path on WAAPI, and groups independent transforms
+   * into one WAAPI transform animation, off the main thread. The value then
+   * hears only where an animation ends or is stopped, not every frame.
+   *
+   * An element that paints itself builds its whole style from every value on
+   * each frame, so it keeps every value in JS. Caller-bound values never get an
+   * owner: their `get()` must stay live.
+   */
+  const accelerated = paintsItself ? undefined : resolverView;
 
   return {
     animate(key, keyframe, transition) {

@@ -113,11 +113,32 @@ function readOrchestration(transition: Transition | undefined): Orchestration {
 function createChildRegistry(orchestration: () => Orchestration) {
   const children = new Set<Element>();
 
+  /**
+   * Sibling order, positions included, for the current task. Every child of
+   * one dispatch asks within the same task, so the list is sorted once for all
+   * of them rather than once each. A reorder lands in a later task.
+   */
+  let order: { elements: Element[]; index: Map<Element, number> } | undefined;
+
+  const currentOrder = () => {
+    if (order) return order;
+    const elements = [...children].sort((a, b) =>
+      a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
+    );
+    order = { elements, index: new Map(elements.map((el, i) => [el, i])) };
+    queueMicrotask(() => {
+      order = undefined;
+    });
+    return order;
+  };
+
   return {
     register(element: Element) {
       children.add(element);
+      order = undefined;
       return () => {
         children.delete(element);
+        order = undefined;
       };
     },
 
@@ -125,26 +146,25 @@ function createChildRegistry(orchestration: () => Orchestration) {
       const { delayChildren, staggerChildren, staggerDirection } =
         orchestration();
 
-      // Sibling position is the one input a stagger function needs that a
-      // constant delay does not, so it is resolved once here regardless of
-      // which form `delayChildren` takes.
-      const ordered = [...children].sort((a, b) =>
-        a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING
-          ? -1
-          : 1,
-      );
-      const index = ordered.indexOf(element);
+      // A constant delay needs no sibling position. Return it before sorting,
+      // because every child asks and the sort reads the document each time.
+      if (typeof delayChildren !== "function" && staggerChildren === 0) {
+        return delayChildren;
+      }
+
+      const { elements, index: positions } = currentOrder();
+      const index = positions.get(element) ?? -1;
 
       if (typeof delayChildren === "function") {
         // The base delay is not added in this branch, matching motion: the
         // function already describes every child's full offset, including
         // whichever one of them should go first.
-        return index === -1 ? 0 : delayChildren(index, ordered.length);
+        return index === -1 ? 0 : delayChildren(index, elements.length);
       }
 
-      if (staggerChildren === 0 || index === -1) return delayChildren;
+      if (index === -1) return delayChildren;
 
-      const span = (ordered.length - 1) * staggerChildren;
+      const span = (elements.length - 1) * staggerChildren;
       const offset =
         staggerDirection === 1
           ? index * staggerChildren
