@@ -9,9 +9,33 @@
   --accent-wash: oklch(0.96 0.03 45);
 }
 
-/* The Code component's copy button floats over the block. */
+/* folio scopes its code-block styles to prose, so the Code component in an
+ * island carries its own, matched to folio's. The copy button floats over it. */
 .code {
   position: relative;
+}
+.code pre {
+  margin: 0;
+  padding: 18px 0 18px 20px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+  font: 13.5px/1.75 var(--mono);
+  tab-size: 2;
+  background: transparent !important;
+}
+.copy {
+  height: 28px;
+  padding: 0 10px;
+  font: 500 13px/1 var(--font);
+  color: var(--muted);
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+}
+.copy:hover {
+  color: var(--text);
 }
 .code > .copy {
   position: absolute;
@@ -632,61 +656,11 @@ a.button {
   transform-origin: left;
 }
 
-/*
- * folio renders the text of docs/index.md; the hero island sits beside it.
- * The island spans the 1fr rows around the text, so its height centres the
- * text instead of stretching the rows that hold it. The text rows follow the
- * order of docs/index.md: title, lede, install command, links.
- */
-.home:has([data-island="hero"]) {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  grid-template-rows: 1fr repeat(4, auto) 1fr;
-  column-gap: clamp(2rem, 5vw, 5rem);
-  max-width: 76rem;
-  min-height: calc(100svh - var(--header));
-  margin: 0 auto;
-  padding: 2rem clamp(1rem, 3vw, 2rem);
-}
-.home:has([data-island="hero"]) .prose {
-  display: contents;
-}
-.home:has([data-island="hero"]) > *,
-.home:has([data-island="hero"]) .prose > * {
-  grid-column: 1;
-  max-width: 30rem;
-}
-.home:has([data-island="hero"]) > h1 {
+/* folio places the hero beside the text of docs/index.md. */
+.home-split h1 {
   font-size: clamp(2.4rem, 4.4vw, 3.5rem);
   line-height: 1.04;
   letter-spacing: -0.035em;
-}
-.home:has([data-island="hero"]) .prose > figure.code pre {
-  white-space: pre-wrap;
-}
-.home .prose > [data-island="hero"] {
-  max-width: none;
-  margin: 2rem 0 0;
-}
-@media (min-width: 961px) {
-  .home:has([data-island="hero"]) > h1 {
-    grid-row: 2;
-  }
-  .home:has([data-island="hero"]) .prose > :nth-child(1) {
-    grid-row: 3;
-  }
-  .home:has([data-island="hero"]) .prose > :nth-child(2) {
-    grid-row: 4;
-  }
-  .home:has([data-island="hero"]) .prose > :nth-child(3) {
-    grid-row: 5;
-  }
-  .home .prose > [data-island="hero"] {
-    grid-column: 2;
-    grid-row: 1 / -1;
-    align-self: center;
-    margin: 0;
-  }
 }
 .hero .tiles {
   padding: 0;
@@ -739,13 +713,4 @@ a.button {
 }
 .hero .code pre {
   font-size: 0.72rem;
-}
-
-@media (max-width: 960px) {
-  .home:has([data-island="hero"]) {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: none;
-    min-height: 0;
-    padding-block: 3rem;
-  }
 }

@@ -8,7 +8,6 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@risinghq/folio": "^0.0.1",
     "motion": "^14.14.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
@@ -16,6 +15,7 @@
   "devDependencies": {
     "@jridgewell/trace-mapping": "^0.3.31",
     "@playwright/test": "^1.65.2",
+    "@risinghq/folio": "^0.0.2",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
