@@ -66,7 +66,7 @@ test("links on the home page and between pages stay under the base", async ({
   await page.getByRole("link", { name: "solid-motion" }).first().click();
   await expect(page).toHaveURL(base);
   await page.getByRole("link", { name: "Compare with motion/react" }).click();
-  await expect(page).toHaveURL(pageUrl("gestures"));
+  await expect(page).toHaveURL(pageUrl("compare"));
 });
 
 test("a page loads from its URL with a trailing slash", async ({ page }) => {

@@ -6,6 +6,8 @@ import "./styles.css";
  */
 export default {
   "animate-value": () => import("./demos/animate-value"),
+  bench: () => import("./pages/bench"),
+  cards: () => import("./demos/cards"),
   config: () => import("./demos/config"),
   drag: () => import("./demos/drag"),
   draw: () => import("./demos/draw"),
@@ -16,10 +18,12 @@ export default {
   keyframes: () => import("./demos/keyframes"),
   path: () => import("./demos/path"),
   presence: () => import("./demos/presence"),
+  reorder: () => import("./demos/reorder"),
   rows: () => import("./demos/rows"),
   "scroll-progress": () => import("./demos/scroll-progress"),
   sequence: () => import("./demos/sequence"),
   "sequence-at": () => import("./demos/sequence-at"),
+  stack: () => import("./demos/stack"),
   stagger: () => import("./demos/stagger"),
   switch: () => import("./demos/switch"),
   tabs: () => import("./demos/tabs"),

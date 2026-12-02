@@ -8,6 +8,7 @@ export type Metric =
   | "rotate"
   | "opacity"
   | "left"
+  | "top"
   | "dash"
   | "text";
 
@@ -67,6 +68,13 @@ export function watch(page: Page, options: Watch) {
               (
                 element.closest("[data-origin]") ?? stage
               ).getBoundingClientRect().left
+            );
+          case "top":
+            return (
+              element.getBoundingClientRect().top -
+              (
+                element.closest("[data-origin]") ?? stage
+              ).getBoundingClientRect().top
             );
           case "dash":
             return parseFloat(style.strokeDasharray);

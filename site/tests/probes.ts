@@ -45,7 +45,7 @@ const click =
 const dragBy =
   (dx: number, dy: number): Probe["act"] =>
   async (pane, page) => {
-    const start = await center(pane.locator("[data-probe]"));
+    const start = await center(pane.locator("[data-probe]").first());
     await page.mouse.move(start.x, start.y);
     await page.mouse.down();
     await page.mouse.move(start.x + dx / 2, start.y + dy / 2, { steps: 6 });
@@ -219,5 +219,34 @@ export const probes: Probe[] = [
     end: 360,
     tolerance: 2,
     changes: [{ set: { duration: 1.2 }, effect: "slower" }],
+  },
+  {
+    demo: "cards",
+    page: "compare",
+    metric: "left",
+    act: click(".card >> nth=2"),
+    end: 16,
+    tolerance: 1,
+    changes: [{ set: slowTween, effect: "slower" }],
+  },
+  {
+    demo: "stack",
+    page: "compare",
+    metric: "scale",
+    aggregate: "sum",
+    act: click("button:has-text('Dismiss')"),
+    end: 2.82,
+    tolerance: 0.02,
+    changes: [{ set: { shrink: 0.1 }, effect: "end", end: 2.7 }],
+  },
+  {
+    demo: "reorder",
+    page: "compare",
+    metric: "top",
+    target: '[data-item="Write"]',
+    act: dragBy(0, 100),
+    end: 109,
+    tolerance: 2,
+    changes: [],
   },
 ];

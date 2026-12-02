@@ -33,7 +33,9 @@ It runs these scripts:
 manual in `docs/` to a static page, and mounts a demo where the page says
 `<!-- island NAME -->`. Each demo runs twice, once with solid-motion and once
 with `motion/react`, with the same controls. `docs/index.md` is the home page,
-and its `hero` island is `site/src/pages/hero.tsx`.
+and its `hero` island is `site/src/pages/hero.tsx`. The `bench` island on
+`docs/compare.md` is `site/src/pages/bench.tsx`; it is not a demo and has no
+probe, and `site/tests/bench.spec.ts` runs it.
 
 ```sh
 bun run --filter solid-motion-site dev    # dev server on localhost:5173

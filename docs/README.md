@@ -21,4 +21,6 @@ Each page has an example you can run. Start with the first one.
 12. [createMotion and custom components](create-motion.md): animate an element
     you render yourself.
 13. [createAnimate](create-animate.md): animate elements you do not render.
-14. [Architecture](architecture.md): what each source file does.
+14. [Compare with motion/react](compare.md): larger examples side by side, a
+    benchmark, and what differs in the code.
+15. [Architecture](architecture.md): what each source file does.

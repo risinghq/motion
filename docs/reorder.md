@@ -30,6 +30,8 @@ When it is past the middle of a neighbour, `onReorder` is called with the new
 order, the neighbour animates into the gap, and the item keeps following the
 pointer. On release the item settles into its slot.
 
+<!-- island reorder -->
+
 ## Reorder.Group
 
 | Prop        | Meaning                                                                   |
