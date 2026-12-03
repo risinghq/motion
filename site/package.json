@@ -15,7 +15,7 @@
   "devDependencies": {
     "@jridgewell/trace-mapping": "^0.3.31",
     "@playwright/test": "^1.65.2",
-    "@risinghq/folio": "^0.0.2",
+    "@risinghq/folio": "^0.1.0",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",

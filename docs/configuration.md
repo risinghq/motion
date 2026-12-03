@@ -84,9 +84,8 @@ function Parallax() {
 ## useReducedMotion
 
 `useReducedMotion()` returns an accessor that is `true` while the
-`prefers-reduced-motion: reduce` query matches. Use it for your own logic. The
-package listens to the query once, not once per element. On the server it is
-`false`.
+`prefers-reduced-motion: reduce` query matches. Use it for your own logic. On
+the server it is `false`.
 
 ```tsx
 import { useReducedMotion } from "@risinghq/solid-motion";

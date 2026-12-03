@@ -87,13 +87,11 @@ Put the timing on the parent's `transition`.
 | `staggerDirection` | `1` starts with the first child. `-1` starts with the last.    |
 | `when`             | `"beforeChildren"` or `"afterChildren"`. See below.            |
 
-The position of a child is its place in document order among the parent's motion
-children, read when the delay is needed. A keyed list that reorders rows keeps
-the right order.
+The position of a child is its place on the page among the parent's motion
+children. A list that reorders its rows keeps the right order.
 
-`delayChildren` also takes `stagger()`, which is re-exported from `motion-dom`.
-A function replaces `staggerChildren` and `staggerDirection`. The base delay is
-not added to its result.
+`delayChildren` also takes `stagger()`. It replaces `staggerChildren` and
+`staggerDirection`. The base delay is not added to its result.
 
 ```tsx
 import { motion, stagger } from "@risinghq/solid-motion";

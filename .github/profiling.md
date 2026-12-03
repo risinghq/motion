@@ -1,9 +1,9 @@
 # Profiling
 
-`bun run perf` runs the benchmark from [Compare with motion/react](compare.md)
-in Chromium under a trace, and reports where each library spends the main
-thread: its own functions, the libraries it calls, and the browser's style,
-layout and paint work.
+`bun run perf` runs the benchmark from
+[Compare with motion/react](../docs/compare.md) in Chromium under a trace, and
+reports where each library spends the main thread: its own functions, the
+libraries it calls, and the browser's style, layout and paint work.
 
 ## Run it
 

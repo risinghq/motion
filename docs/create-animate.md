@@ -125,9 +125,8 @@ step. A step without its own timing lasts 0.3 s with `easeOut`.
 
 <!-- island sequence-at -->
 
-A sequence runs one animation per value over the whole timeline, however many
-steps name that value. A spring in a step becomes an easing curve, and
-`transition.path` does not apply inside a sequence.
+A spring in a step becomes an easing curve, and `transition.path` does not apply
+inside a sequence.
 
 ## Rules
 

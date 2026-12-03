@@ -1,25 +1,13 @@
-@risinghq/solid-motion 0.0.2 is out.
+@risinghq/solid-motion 0.0.3 is out.
 
-This release adds three features that `motion/react` has and solid-motion did
-not.
+It makes elements cheaper to create and changes no API.
 
-`transition.path` moves `x` and `y` along a curve. `arc()` makes the curve, with
-`strength`, `peak`, `direction` and `rotate`. Create one `arc()` per element: it
-remembers which side it bent to.
+Each `motion` element now watches its gesture, pan and drag props with one
+effect. It used three before. An element without `layout` also drops the effect
+that watched `layoutDependency`.
 
-```tsx
-<motion.div animate={{ x: 200, y: -60 }} transition={{ path: arc() }} />
-```
-
-The `animate` from `createAnimate` takes a number or a `MotionValue`.
-`animate(0, 100, { onUpdate })` calls `onUpdate` on every frame.
-`animate(value, 1)` drives a motion value, and a later call on the same value
-takes over.
-
-A sequence step takes `at` to move its start: a time, `"+0.5"` or `"-0.2"` from
-the previous step's end, `"<"` for the previous step's start, or a label.
-Labels, `{ name, at }` and nested `{ sequence, at }` work as in `motion/react`.
-A sequence runs one animation per value, however many steps name it.
+The rest is the documentation site. The manual now covers only what you need to
+use the package, and you can search it.
 
 ## Known problems
 
@@ -28,5 +16,5 @@ A sequence runs one animation per value, however many steps name it.
 
 ## What to do
 
-Nothing. The release only adds API. Report problems at
+Upgrade when it suits you. Report problems at
 https://github.com/risinghq/motion/issues.

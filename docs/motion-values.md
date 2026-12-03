@@ -55,7 +55,8 @@ through Solid.
   live.
 - If `animate`, `whileHover` or another target names a bound key, it animates
   the value you passed in, so `x.get()` reads the current position.
-- An accessor has no value you can read back. The package makes a private one.
+- An accessor has no value you can read back. Pass a `MotionValue` when you need
+  the current position.
 
 ## Springs and following
 
@@ -100,8 +101,7 @@ value it reads with `get()`. A Solid signal read inside it is not tracked. Put a
 signal in an accessor in `style` instead.
 
 For a value derived from signals only, an accessor is enough. The pure function
-`transform(inputRange, outputRange, options?)` maps one range to another, and is
-re-exported from `motion-dom`.
+`transform(inputRange, outputRange, options?)` maps one range to another.
 
 ```tsx
 import { motion, transform } from "@risinghq/solid-motion";

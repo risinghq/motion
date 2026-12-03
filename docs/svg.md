@@ -25,8 +25,8 @@ the client.
 
 ## Drawing a path
 
-`pathLength` animates from 0 to 1 and draws the stroke. The package sets the
-`pathLength` attribute to 1 and animates `stroke-dasharray` for you.
+`pathLength` animates from 0 to 1 and draws the stroke. It sets
+`stroke-dasharray`, so leave that one to it.
 
 ```tsx
 <motion.path
@@ -45,15 +45,9 @@ the client.
 CSS properties such as `opacity`, `transform` and `fill` go through `style`, as
 on HTML elements.
 
-The tags that paint their first frame as SVG attributes are: `animate`,
-`circle`, `defs`, `desc`, `ellipse`, `filter`, `g`, `image`, `line`, `marker`,
-`mask`, `metadata`, `path`, `pattern`, `polygon`, `polyline`, `rect`, `stop`,
-`svg`, `switch`, `symbol`, `text`, `tspan`, `use` and `view`. For any other tag,
-such as `foreignObject`, `clipPath` or `linearGradient`, the initial target is
-painted as inline style instead.
-
-`motion.create(Component)` always paints as HTML, because only a tag name says
-what an element will be.
+Tags with a capital letter, such as `foreignObject`, `clipPath` and
+`linearGradient`, and components from `motion.create` paint `initial` as inline
+style instead of attributes.
 
 Sizes that go between units, such as `"auto"`, are measured for HTML elements
 only.

@@ -77,9 +77,11 @@ and checks what the element looks like. It does not mock `motion-dom`.
 The manual is in [`docs/`](../docs/README.md). Each page has an example. Run an
 example before you change the text around it.
 
-`bun run fix` formats the Markdown.
+The manual is for people who use the package. Notes on how the code works stay
+in this folder: [Architecture](architecture.md) covers the source files and
+their shared state, and [Profiling](profiling.md) covers `bun run perf`.
 
-For the code layout, read [Architecture](../docs/architecture.md).
+`bun run fix` formats the Markdown.
 
 ## Releases
 

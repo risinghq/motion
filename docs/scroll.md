@@ -108,7 +108,6 @@ Set `trackContentSize` when the content of a fixed-height container grows after
 the first measurement, for example when images load. A container that resizes is
 measured without it.
 
-Offsets are measured with `offsetTop` and `offsetLeft`, so a CSS transform on
-the target or on an ancestor is not counted.
+A CSS transform on the target or on an ancestor does not change its offsets.
 
 <!-- island scroll-progress -->
