@@ -129,9 +129,9 @@ with `initial={false}`, only `onAnimationComplete` is called.
 
 ## Transitions
 
-`transition` is a `Transition` from `motion-dom`. It takes `duration`, `ease`,
-`delay`, `type: "spring"` with `stiffness` and `damping`, and the other options
-in the [Motion documentation](https://motion.dev/docs/react-transitions).
+`transition` takes `duration`, `ease`, `delay`, `type: "spring"` with
+`stiffness` and `damping`, and the other options in the
+[Motion documentation](https://motion.dev/docs/react-transitions).
 
 ### Curved paths
 

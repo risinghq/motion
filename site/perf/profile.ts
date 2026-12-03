@@ -1,7 +1,7 @@
 /**
  * Runs the compare page's benchmark in Chromium under a trace and reports where
  * each library spends the main thread. Run it with `bun run perf` from the
- * repository root; docs/profiling.md explains the output.
+ * repository root; .github/profiling.md explains the output.
  */
 import { spawn, type ChildProcess } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";

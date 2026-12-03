@@ -7,6 +7,6 @@ runs each demo in both libraries, with the same controls.
 npm install @risinghq/solid-motion
 ```
 
-[Read the manual](animating-elements.md) [Compare with motion/react](compare.md)
+[Read the manual](getting-started.md) [Compare with motion/react](compare.md)
 
 <!-- island hero -->

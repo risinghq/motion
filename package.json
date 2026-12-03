@@ -1,6 +1,6 @@
 {
   "name": "@risinghq/solid-motion",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "private": false,
   "description": "Animation primitives for Solid 2, built on motion-dom.",
   "keywords": [

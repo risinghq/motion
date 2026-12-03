@@ -126,9 +126,9 @@ one row at a time.
 
 ## How an exit finishes
 
-Each motion element inside a boundary takes a hold when it starts to leave and
-releases it when its exit ends or is cancelled. The boundary removes the subtree
-when the last hold is released. An element with no `exit` releases at once.
+The boundary removes the subtree when every `exit` inside it has ended or been
+cancelled. An element with no `exit` does not delay the removal. To wait for
+something else, such as a timer, use [`usePresence`](#usepresence).
 
 ## Nested boundaries
 
@@ -146,9 +146,8 @@ outer one open until its own exit has finished.
 is leaving, and `true` outside a boundary. Use it to stop work or disable a
 button in a row that is on its way out.
 
-`usePresenceData()` returns an accessor for the boundary's `custom`. A subtree
-that has left its owner no longer receives new props, so this is how an exit
-learns where to go.
+`usePresenceData()` returns an accessor for the boundary's `custom`. A leaving
+subtree no longer receives new props, so this is how an exit learns where to go.
 
 ```tsx
 import {

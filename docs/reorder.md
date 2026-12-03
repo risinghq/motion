@@ -74,6 +74,3 @@ const y = createMotionValue(0);
 
 <Reorder.Item value={item} style={{ y }} />;
 ```
-
-An item that is not in the group's DOM yet, or has not been measured, keeps its
-place in the list.
