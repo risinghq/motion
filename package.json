@@ -45,7 +45,7 @@
     "deploy:site": "wrangler deploy -c site/wrangler.jsonc",
     "check": "bun run lint && bun run typecheck && bun run test && bun run build && bun run install:browsers && bun run test:site",
     "fix": "oxlint -c .oxlintrc.json --fix && oxfmt",
-    "install:browsers": "cd site && bunx playwright install ${CI:+--with-deps} chromium",
+    "install:browsers": "cd site && bunx playwright install chromium",
     "lint": "oxlint -c .oxlintrc.json --deny-warnings && oxfmt --check",
     "prepack": "tsc -p tsconfig.build.json",
     "perf": "cd site && bunx vite build --mode perf --logLevel warn && node perf/profile.ts",
