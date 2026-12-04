@@ -1,0 +1,33 @@
+.panel {
+  position: relative;
+  width: 20rem;
+  overflow: hidden;
+  color: light-dark(#1c1c1f, #f4f4f5);
+  background: light-dark(#fff, #26262b);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.16);
+}
+.panel-view {
+  display: grid;
+  gap: 0.6rem;
+  width: 20rem;
+  padding: 1.25rem;
+}
+.panel-view strong {
+  font-size: 1.0625rem;
+}
+.panel-view p {
+  margin: 0 0 0.4rem;
+  line-height: 1.5;
+  color: light-dark(#63636b, #a6a6b0);
+}
+.panel-view button {
+  padding: 0.7rem 0.9rem;
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  color: inherit;
+  background: light-dark(#f3f3f5, #34343b);
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+}

@@ -1,0 +1,33 @@
+.hold {
+  position: relative;
+  padding: 1rem 1.6rem;
+  overflow: hidden;
+  font: 600 1.0625rem/1.5 inherit;
+  font-family: inherit;
+  color: light-dark(#1c1c1f, #f4f4f5);
+  background: light-dark(#e9e9ed, #34343b);
+  border: 0;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+}
+.hold-fill {
+  position: absolute;
+  inset: 0;
+  background: light-dark(#ffb4a8, #a3261a);
+}
+.hold-label {
+  position: relative;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  white-space: nowrap;
+}
+.hold-label svg {
+  width: 1.25rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

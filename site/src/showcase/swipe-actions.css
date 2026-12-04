@@ -1,0 +1,42 @@
+.inbox {
+  position: relative;
+  display: grid;
+  gap: 0.5rem;
+  width: 20rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.inbox-row {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 14px;
+}
+.inbox-row button {
+  position: absolute;
+  inset: 1px 1px 1px auto;
+  width: 7rem;
+  padding: 0 0 0 1.5rem;
+  font: inherit;
+  font-weight: 600;
+  color: #fff;
+  background: #d92d20;
+  border: 0;
+  border-radius: 13px;
+  cursor: pointer;
+}
+.inbox-message {
+  position: relative;
+  display: grid;
+  padding: 0.75rem 1rem;
+  line-height: 1.45;
+  color: light-dark(#63636b, #a6a6b0);
+  background: light-dark(#fff, #26262b);
+  border: 1px solid light-dark(#e4e4e8, #3a3a42);
+  border-radius: 14px;
+  cursor: grab;
+}
+.inbox-message strong {
+  color: light-dark(#1c1c1f, #f4f4f5);
+}
