@@ -212,6 +212,23 @@ export function plainStyle(
 }
 
 /**
+ * The caller's style with each Solid accessor replaced by its value. A
+ * `MotionValue` stays, because Solid does not know when it changes.
+ */
+export function readAccessors(
+  style: MotionStyle | undefined,
+): MotionStyle | undefined {
+  if (!style) return undefined;
+
+  return Object.fromEntries(
+    Object.entries(style).map(([key, entry]) => [
+      key,
+      typeof entry === "function" ? entry() : entry,
+    ]),
+  );
+}
+
+/**
  * The caller's style with every entry resolved to its current value, including
  * a Solid accessor or `MotionValue` motion otherwise drives itself.
  *
