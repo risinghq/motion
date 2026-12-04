@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { basename } from "node:path";
 
 import { expect, test } from "@playwright/test";
 
@@ -9,9 +10,13 @@ const docs = new URL("../../docs/", import.meta.url);
 /** The pages `docs/README.md` numbers, in its order. */
 const listed = [
   ...readFileSync(new URL("README.md", docs), "utf8").matchAll(
-    /^\d+\. \[([^\]]+)\]\(([a-z-]+)\.md\)/gm,
+    /^\d+\. \[([^\]]+)\]\((\S+\.md)\)/gm,
   ),
-].map(([, title = "", slug = ""]) => ({ title, slug }));
+].map(([, title = "", file = ""]) => ({
+  title,
+  file,
+  slug: basename(file, ".md"),
+}));
 
 test("the sidebar and Next follow the order of the manual's index", async ({
   page,
@@ -34,9 +39,9 @@ test("the sidebar and Next follow the order of the manual's index", async ({
 test("every page's heading is the heading of its manual file", async ({
   page,
 }) => {
-  for (const { slug } of listed) {
+  for (const { file, slug } of listed) {
     const heading = /^# (.+)$/m
-      .exec(readFileSync(new URL(`${slug}.md`, docs), "utf8"))?.[1]
+      .exec(readFileSync(new URL(file, docs), "utf8"))?.[1]
       ?.replaceAll("`", "");
     await page.goto(pageUrl(slug));
     await expect(page.locator("main h1")).toHaveText(heading ?? "");

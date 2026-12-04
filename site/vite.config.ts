@@ -45,6 +45,7 @@ export default defineConfig(({ mode }) => ({
       logo: "logo.svg",
       repository: "https://github.com/risinghq/motion",
       islands: "src/islands.ts",
+      nav: [{ text: "Showcase", href: "showcase.md" }],
     }),
     solid({ exclude: reactFiles }),
     react({ include: reactFiles }),
