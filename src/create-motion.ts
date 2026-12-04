@@ -23,7 +23,7 @@ import { noteStyleChange } from "./layout-updates";
 import { readAccessors, readStyleValues, resolveStyle } from "./motion-values";
 import { panFeature, type Point } from "./pan";
 import { usePresence } from "./presence";
-import type { LayoutOptions } from "./projection";
+import { isProjectedStyle, type LayoutOptions } from "./projection";
 import { resolveDefinition, resolveInitialDefinition } from "./resolve";
 import { mergeLayers, withoutMovement } from "./target";
 import type {
@@ -167,7 +167,17 @@ export function createMotion<TCustom = unknown>(
 
   // Read once, like the initial target: which keys motion drives describes the
   // element, and only their values are expected to change afterwards.
-  const bound = untrack(() => readStyleValues(options().style));
+  const bound = untrack(() => {
+    const { layout, layoutId } = options();
+    const projected = Boolean(layout) || layoutId !== undefined;
+    return readStyleValues(
+      () => options().style,
+      (name) =>
+        projected &&
+        isProjectedStyle(name) &&
+        initialTarget?.[name as keyof TargetAndTransition] === undefined,
+    );
+  });
 
   // Solid 2 forbids `onCleanup` inside a ref callback, so the ref registers
   // with the parent scope and this body owns the removal.

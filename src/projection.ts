@@ -4,6 +4,7 @@ import {
   frame,
   measureViewportBox,
   renderHTML,
+  scaleCorrectors,
   type MotionValue,
   type HTMLRenderState,
   type IProjectionNode,
@@ -19,6 +20,7 @@ import {
   dropLayoutNode,
   invalidateLayout,
 } from "./layout-updates";
+import { toMotionName } from "./motion-values";
 import type { TransformTemplate } from "./types";
 import type { TemplateSource } from "./values";
 
@@ -70,8 +72,8 @@ export interface LayoutOptions {
   /** The element's `transformTemplate`, applied before its own `style` transform. */
   template: TemplateSource | undefined;
   /**
-   * Reads the caller's current style, resolving an accessor or `MotionValue`
-   * entry to its live value. Called on every paint rather than read once:
+   * The caller's style as last rendered, with each `MotionValue` entry at its
+   * live value. Called on every paint rather than read once:
    * motion-dom takes over `pointerEvents` on a projecting element and reads
    * this as the only record of what to restore it to, so a stale snapshot
    * would win back over whatever the caller's value has since become,
@@ -268,12 +270,17 @@ export function createProjection(
 }
 
 /**
- * The caller's style as motion spells it. Motion looks its own entries up by
- * property name (`pointerEvents`), while a Solid style object is written the
- * way CSS spells them, because Solid sets an object entry with `setProperty`.
- * A `pointer-events: none` the caller set is only restored if it arrives under
- * the name motion looks for. Custom properties are left alone: they are CSS
- * names all the way down, and motion never reads one from here.
+ * Whether motion has to hold a plain style value itself while it animates
+ * layout: the corners and shadow it corrects for the scale, and the opacity it
+ * fades between shared elements.
+ */
+export function isProjectedStyle(name: string): boolean {
+  return name in scaleCorrectors || name === "opacity";
+}
+
+/**
+ * The caller's style as motion spells it. A `pointer-events: none` the caller
+ * set is only restored if it arrives under the name motion looks for.
  */
 function toMotionStyle(
   style: Record<string, unknown> | undefined,
@@ -282,11 +289,7 @@ function toMotionStyle(
 
   const named: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(style)) {
-    named[key.startsWith("--") ? key : dashToCamel(key)] = value;
+    named[toMotionName(key)] = value;
   }
   return named as MotionStyle;
-}
-
-function dashToCamel(key: string): string {
-  return key.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase());
 }

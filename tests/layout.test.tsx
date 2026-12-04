@@ -3,7 +3,12 @@ import { drag } from "motion-dom";
 import { createSignal, flush, Show } from "solid-js";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { AnimatePresence, MotionConfig, motion } from "../src";
+import {
+  AnimatePresence,
+  MotionConfig,
+  motion,
+  type MotionProps,
+} from "../src";
 import { advance, useFakeClock } from "./clock";
 import {
   between,
@@ -55,6 +60,51 @@ describe("layout", () => {
 
     await settle();
     expect(projectedBox(element)).toEqual(expanded);
+  });
+
+  it.each<{ from: string; props: MotionProps }>([
+    { from: "a plain style", props: { style: { "border-radius": "20px" } } },
+    { from: "an accessor", props: { style: { "border-radius": () => 20 } } },
+    { from: "initial", props: { initial: { borderRadius: 20 } } },
+  ])("keeps a corner from $from round while the box resizes", async (row) => {
+    const [wide, setWide] = createSignal(false);
+
+    const { container } = render(() => (
+      <div class={wide() ? "row wide" : "row"}>
+        <motion.div
+          class="box"
+          layout
+          transition={{ duration: 0.4 }}
+          {...row.props}
+        />
+      </div>
+    ));
+
+    const element = container.querySelector(".box") as HTMLElement;
+    const height = 100;
+    stubBox(element, () => ({
+      left: 0,
+      top: 0,
+      width: wide() ? 400 : 100,
+      height,
+    }));
+    await advance(50);
+
+    setWide(true);
+    flush();
+    await advance(150);
+
+    // Percentages of the box on screen: 20px across and 20px down.
+    const { width } = projectedBox(element);
+    expect(between(width, 100, 400)).toBe(true);
+    const [across, down] = element.style.borderTopLeftRadius
+      .split(" ")
+      .map((radius) => parseFloat(radius) / 100);
+    expect(across * width).toBeCloseTo(20, 1);
+    expect(down * height).toBeCloseTo(20, 1);
+
+    await settle();
+    expect(element.style.borderTopLeftRadius).toBe("20px");
   });
 
   it("moves without resizing when only the position is asked for", async () => {
