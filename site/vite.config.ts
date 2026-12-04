@@ -43,6 +43,7 @@ export default defineConfig(({ mode }) => ({
         "Animation primitives for Solid 2. Run every example, change its values, and compare it with motion/react.",
       docs: "../docs",
       logo: "logo.svg",
+      npm: pkg.name,
       repository: "https://github.com/risinghq/motion",
       islands: "src/islands.ts",
       nav: [{ text: "Showcase", href: "showcase.md" }],
