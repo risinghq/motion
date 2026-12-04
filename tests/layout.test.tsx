@@ -1,6 +1,6 @@
 import { render } from "@solidjs/testing-library";
 import { drag } from "motion-dom";
-import { createSignal, flush } from "solid-js";
+import { createSignal, flush, Show } from "solid-js";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { AnimatePresence, MotionConfig, motion } from "../src";
@@ -215,6 +215,36 @@ describe("layout", () => {
     await settle();
     expect(projectedBox(full)).toEqual(fullBox);
     expect(Number(thumb.style.opacity)).toBe(0);
+  });
+
+  it("removes an element whose props read the value of the Show that rendered it", async () => {
+    const [card, setCard] = createSignal<{ hue: number }>();
+
+    const { container } = render(() => (
+      <Show when={card()}>
+        {(shown) => (
+          <motion.div
+            class="full"
+            layoutId="card"
+            style={{ "--hue": shown().hue }}
+            transformTemplate={shown().hue > 0 ? (_, own) => own : undefined}
+          />
+        )}
+      </Show>
+    ));
+
+    for (const hue of [10, 20]) {
+      setCard({ hue });
+      flush();
+      await advance(50);
+      const full = container.querySelector<HTMLElement>(".full");
+      expect(full?.style.getPropertyValue("--hue")).toBe(String(hue));
+
+      setCard(undefined);
+      flush();
+      await settle();
+      expect(container.querySelector(".full")).toBeNull();
+    }
   });
 
   it("aims a running animation at the box a later container change gave it", async () => {

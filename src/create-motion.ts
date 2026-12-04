@@ -20,7 +20,7 @@ import { createGestureStates, gestureFeatures, gestureNames } from "./gestures";
 import { buildInitialRender, toInitialValues } from "./initial";
 import { useLayoutGroupId } from "./layout-group";
 import { noteStyleChange } from "./layout-updates";
-import { readStyleValues, resolveStyle } from "./motion-values";
+import { readAccessors, readStyleValues, resolveStyle } from "./motion-values";
 import { panFeature, type Point } from "./pan";
 import { usePresence } from "./presence";
 import type { LayoutOptions } from "./projection";
@@ -175,11 +175,11 @@ export function createMotion<TCustom = unknown>(
   onCleanup(() => unregister?.());
 
   // Whether the element has a template decides how it paints, so that is fixed
-  // at mount. Which template it is stays a live read.
+  // at mount. Which template it is can change.
   const template: TemplateSource | undefined = untrack(
     () => options().transformTemplate,
   )
-    ? () => {
+    ? followProps(() => {
         const own = options().transformTemplate;
         // Motion spells "no transform" as "none", which is no operand for
         // `${generated} rotate(5deg)`: the whole value would be invalid CSS and
@@ -189,12 +189,11 @@ export function createMotion<TCustom = unknown>(
           ((values, generated) =>
             own(values, generated === "none" ? "" : generated))
         );
-      }
+      })
     : undefined;
 
   // `layout`/`layoutId` describe the node, so capture them with the initial
-  // target; `style` stays a live read, since projection calls it on every
-  // paint rather than once at mount.
+  // target. The rest may change while the node lives.
   const layout = untrack((): LayoutOptions | undefined => {
     const current = options();
     const projecting =
@@ -204,6 +203,17 @@ export function createMotion<TCustom = unknown>(
       current.layoutRoot;
     if (!projecting) return undefined;
     const group = layoutGroup();
+    const latest = followProps(() => {
+      const props = options();
+      return {
+        dependency: props.layoutDependency,
+        style: readAccessors(props.style),
+        onBeforeLayoutMeasure: props.onBeforeLayoutMeasure,
+        onLayoutMeasure: props.onLayoutMeasure,
+        onLayoutAnimationStart: props.onLayoutAnimationStart,
+        onLayoutAnimationComplete: props.onLayoutAnimationComplete,
+      };
+    });
     return {
       layout: current.layout,
       layoutId:
@@ -214,18 +224,10 @@ export function createMotion<TCustom = unknown>(
       root: current.layoutRoot,
       anchor: current.layoutAnchor,
       crossfade: current.layoutCrossfade,
-      dependency: () => options().layoutDependency,
-      callbacks: () => {
-        const latest = options();
-        return {
-          onBeforeLayoutMeasure: latest.onBeforeLayoutMeasure,
-          onLayoutMeasure: latest.onLayoutMeasure,
-          onLayoutAnimationStart: latest.onLayoutAnimationStart,
-          onLayoutAnimationComplete: latest.onLayoutAnimationComplete,
-        };
-      },
+      dependency: () => latest().dependency,
+      callbacks: latest,
       template,
-      style: () => resolveStyle(options().style),
+      style: () => resolveStyle(latest().style),
     };
   });
 
@@ -234,9 +236,8 @@ export function createMotion<TCustom = unknown>(
   // layout watcher here. Deferred because mounting schedules its own commit.
   createEffect(
     () => {
-      // `resolveStyle`, not `plainStyle`: only it calls accessor entries, so
-      // their signals are subscribed in this tracking scope.
-      resolveStyle(options().style);
+      // Subscribes the signals behind accessor entries too.
+      readAccessors(options().style);
       // Read here, in the tracking compute phase, not in the untracked apply
       // callback below.
       return element();
@@ -443,6 +444,24 @@ export function createMotion<TCustom = unknown>(
     },
     scope,
   };
+}
+
+/**
+ * The props motion reads from its own frame loop, as they last were while the
+ * element was rendered. The frame loop and an element's removal both run after
+ * the condition that rendered it has turned false, when a prop that reads the
+ * value of a `<Show>` throws.
+ */
+function followProps<T>(read: () => T): () => T {
+  let latest = untrack(read);
+  createEffect(
+    read,
+    (next) => {
+      latest = next;
+    },
+    { defer: true },
+  );
+  return () => latest;
 }
 
 /**
