@@ -245,7 +245,7 @@ export const probes: Probe[] = [
     metric: "top",
     target: '[data-item="Write"]',
     act: dragBy(0, 100),
-    end: 97.5,
+    end: 104.5,
     tolerance: 2,
     changes: [],
   },

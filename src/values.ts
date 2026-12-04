@@ -159,8 +159,17 @@ function createValueStore(
   const unbind: VoidFunction[] = [];
   let observer: ((latest: Record<string, string | number>) => void) | undefined;
 
-  /** Shared current values for rendering, projection, and `onUpdate`. */
-  const latestValues: ResolvedValues = {};
+  // A template has to see every transform value together, so the element paints
+  // its whole style on the frame, as a projecting element does. Without one,
+  // motion-dom's effects write each value as it changes.
+  const paintsItself =
+    isHTMLElement(element) && (layout !== undefined || template !== undefined);
+
+  /**
+   * Shared current values for rendering, projection, and `onUpdate`. An element
+   * that paints itself needs the initial values that nothing animates too.
+   */
+  const latestValues: ResolvedValues = paintsItself ? { ...initialValues } : {};
   /** Reused because `buildHTMLStyles` clears styles using the existing state. */
   const renderState: HTMLRenderState = {
     transform: {},
@@ -179,13 +188,6 @@ function createValueStore(
           values.get(key),
         )
       : undefined;
-
-  // A template has to see every transform value together, so the element paints
-  // its whole style on the frame, as a projecting element does. Without one,
-  // motion-dom's effects write each value as it changes.
-  const paintsItself =
-    projection !== undefined ||
-    (template !== undefined && isHTMLElement(element));
 
   /** Writes current values with any projection transform composed on top. */
   const paint = projection

@@ -230,7 +230,7 @@ export function readAccessors(
 
 /**
  * The caller's style with every entry resolved to its current value, including
- * a Solid accessor or `MotionValue` motion otherwise drives itself.
+ * a `MotionValue` motion otherwise drives itself.
  *
  * Layout projection needs this rather than `plainStyle`: motion-dom reads
  * `pointerEvents` (and composes a caller-set `transform`) straight off this
@@ -272,21 +272,45 @@ export interface BoundStyle {
  * transform composite; skipping that can leave stale transform bindings,
  * duplicate subscriptions, or leaks.
  */
-export function readStyleValues(style: MotionStyle | undefined): BoundStyle {
+export function readStyleValues(
+  style: () => MotionStyle | undefined,
+  /** Whether motion also drives a plain entry, by the name motion gives it. */
+  drivesPlain: (name: string) => boolean,
+): BoundStyle {
   const values = new Map<string, MotionValue>();
   const painted: Record<string, string | number> = {};
-  if (!style) return { values, painted };
 
-  for (const [key, entry] of Object.entries(style)) {
-    if (!isMotionStyleValue(entry)) continue;
+  for (const [key, entry] of Object.entries(style() ?? {})) {
+    const name = toMotionName(key);
+    if (!isMotionStyleValue(entry) && !drivesPlain(name)) continue;
 
     const value = isMotionValue(entry)
       ? entry
-      : createMotionValue(entry as () => string | number);
+      : createMotionValue(() => readEntry(style(), key));
 
-    values.set(key, value);
-    painted[key] = value.get() as string | number;
+    values.set(name, value);
+    painted[name] = value.get() as string | number;
   }
 
   return { values, painted };
+}
+
+/** An entry's current value, or the empty string that clears the property. */
+function readEntry(
+  style: MotionStyle | undefined,
+  key: string,
+): string | number {
+  const entry = (style as Record<string, unknown> | undefined)?.[key];
+  return read((entry ?? "") as MotionSource<string | number>);
+}
+
+/**
+ * A style key as motion spells it. Motion looks its entries up by property name
+ * (`borderRadius`), while a Solid style object is written the way CSS spells
+ * them, because Solid sets an object entry with `setProperty`. Custom
+ * properties keep their CSS name in both.
+ */
+export function toMotionName(key: string): string {
+  if (key.startsWith("--")) return key;
+  return key.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase());
 }

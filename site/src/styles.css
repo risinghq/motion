@@ -75,15 +75,15 @@
 }
 .demo-head h3 {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: 1.0625rem;
   font-weight: 600;
 }
 .demo-head p {
   margin: 0.15rem 0 0;
-  font-size: 0.85rem;
+  font-size: 0.9375rem;
   line-height: 1.5;
   color: var(--muted);
-  max-width: 34rem;
+  max-width: 40rem;
 }
 .demo-actions {
   display: flex;
@@ -92,7 +92,7 @@
   flex-shrink: 0;
 }
 .button {
-  font: 500 0.8125rem/1 var(--font);
+  font: 500 0.875rem/1 var(--font);
   padding: 0.55rem 0.9rem;
   color: var(--bg);
   background: var(--text);
@@ -114,8 +114,7 @@ a.button {
   text-decoration: none;
 }
 .button.small {
-  padding: 0.35rem 0.75rem;
-  font-size: 0.8125rem;
+  padding: 0.45rem 0.75rem;
 }
 
 .panes {
@@ -135,7 +134,7 @@ a.button {
   top: 0.65rem;
   left: 0.85rem;
   z-index: 1;
-  font: 500 0.6875rem/1 var(--mono);
+  font: 500 0.8125rem/1 var(--mono);
   letter-spacing: 0.02em;
   color: var(--faint);
 }
@@ -160,7 +159,7 @@ a.button {
 .stage-note {
   position: absolute;
   margin: 0;
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   color: var(--faint);
 }
 
@@ -184,7 +183,7 @@ a.button {
   grid-template-columns: 1fr auto;
   align-items: center;
   gap: 0.25rem 0.5rem;
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   min-width: 0;
 }
 .field label {
@@ -192,7 +191,7 @@ a.button {
   color: var(--muted);
 }
 .field output {
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   line-height: 1.25rem;
   color: var(--text);
   font-variant-numeric: tabular-nums;
@@ -205,7 +204,7 @@ a.button {
 .field select {
   grid-column: 1 / -1;
   font: inherit;
-  height: 1.75rem;
+  height: 2rem;
   padding: 0 0.5rem;
   color: var(--text);
   background: var(--bg-sunken);
@@ -242,9 +241,11 @@ a.button {
   display: flex;
   gap: 0.25rem;
   padding: 0.5rem 0.75rem 0;
+  overflow-x: auto;
 }
 .tabs button {
-  font: 500 0.75rem/1 var(--mono);
+  white-space: nowrap;
+  font: 500 0.8125rem/1 var(--mono);
   padding: 0.5rem 0.7rem;
   color: var(--faint);
   background: transparent;
@@ -255,6 +256,55 @@ a.button {
 .tabs button[aria-selected="true"] {
   color: var(--text);
   border-bottom-color: var(--accent);
+}
+
+/* A live example beside the files it is made of. */
+.showcase-stage {
+  position: relative;
+}
+.showcase .stage {
+  height: 30rem;
+  font-size: 1rem;
+}
+.showcase .code-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.showcase .code-panel .code {
+  flex: 1;
+  min-height: 0;
+}
+@media (min-width: 1200px) {
+  .showcase {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  }
+  .showcase .code-panel {
+    height: 30rem;
+    border-top: 0;
+    border-left: 1px solid var(--line-subtle);
+  }
+  .showcase .code-panel .code {
+    max-height: none;
+  }
+
+  /* The controls stand beside the code, which needs the width more. */
+  .demo:has(> .controls) {
+    display: grid;
+    grid-template-columns: 17rem minmax(0, 1fr);
+  }
+  .demo:has(> .controls) > :not(.controls, .code-panel) {
+    grid-column: 1 / -1;
+  }
+  .demo > .controls {
+    align-content: start;
+    grid-template-columns: 1fr;
+  }
+  .demo > .controls + .code-panel {
+    border-top: 0;
+    border-left: 1px solid var(--line-subtle);
+  }
 }
 
 .box {
@@ -275,7 +325,7 @@ a.button {
 .box.press {
   border: 0;
   padding: 0;
-  font: 600 0.75rem/1 var(--font);
+  font: 600 0.8125rem/1 var(--font);
   color: white;
   cursor: pointer;
 }
@@ -355,7 +405,7 @@ a.button {
 .chip {
   padding: 0.4rem 0.8rem;
   border-radius: 999px;
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   font-weight: 500;
   color: var(--accent-ink);
   background: var(--accent-wash);
@@ -421,7 +471,7 @@ a.button {
   align-items: center;
   justify-content: space-between;
   padding: 0.3rem 0.4rem 0.3rem 0.75rem;
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   background: var(--raised);
   border: 1px solid var(--line);
   border-radius: var(--r-md);
@@ -452,7 +502,7 @@ a.button {
 }
 .card,
 .card-slot {
-  height: 6.5rem;
+  height: 7rem;
 }
 .card {
   display: grid;
@@ -477,7 +527,7 @@ a.button {
 }
 .card-title {
   padding: 0.5rem 0.75rem;
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   font-weight: 600;
 }
 .card.open {
@@ -491,7 +541,7 @@ a.button {
 .card.open p {
   margin: 0;
   padding: 0 0.75rem;
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   color: var(--muted);
 }
 .card.open .button {
@@ -524,7 +574,7 @@ a.button {
   display: flex;
   align-items: center;
   padding: 0 1rem;
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   background: var(--bg);
   border: 1px solid var(--line);
   border-radius: var(--r-md);
@@ -563,7 +613,7 @@ a.button {
 .bench-results {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   font-variant-numeric: tabular-nums;
 }
 .bench-results th,
@@ -588,6 +638,7 @@ a.button {
   display: grid;
   gap: 0.6rem;
   width: 11rem;
+  padding-top: 1.5rem;
 }
 .meter {
   height: 6px;
@@ -613,7 +664,7 @@ a.button {
 }
 .scroller .gap:first-child {
   padding: 0.75rem;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   color: var(--muted);
 }
 .scroller .gap:first-child::before {
@@ -624,7 +675,7 @@ a.button {
   place-items: center;
   height: 5rem;
   margin-inline: 0.75rem;
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   font-weight: 500;
   color: var(--accent-ink);
   background: var(--accent-wash);
@@ -690,13 +741,21 @@ a.button {
   display: grid;
   place-items: center;
   height: 4.75rem;
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   font-weight: 500;
   color: var(--text);
   background: var(--raised);
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
   box-shadow: 0 1px 0 var(--line-subtle);
+}
+@media (max-width: 480px) {
+  .tiles {
+    gap: 0.5rem;
+  }
+  .tile {
+    font-size: 0.8125rem;
+  }
 }
 .tile:hover {
   border-color: var(--accent);

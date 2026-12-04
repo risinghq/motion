@@ -1,3 +1,7 @@
+---
+layout: wide
+---
+
 # Compare with motion/react
 
 Each example below runs twice, with the same props and the same controls:

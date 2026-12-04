@@ -1,0 +1,23 @@
+.watch {
+  position: relative;
+  width: 20rem;
+  height: 20rem;
+  overflow: hidden;
+  background: #0c0c0f;
+  border-radius: 72px;
+}
+.watch-apps {
+  position: absolute;
+  inset: -10rem;
+  cursor: grab;
+}
+.watch-apps:active {
+  cursor: grabbing;
+}
+.watch-app {
+  position: absolute;
+  width: 68px;
+  height: 68px;
+  margin: calc(20rem - 34px);
+  border-radius: 50%;
+}

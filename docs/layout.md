@@ -68,6 +68,11 @@ key to the transition:
 
 Layout works on HTML elements.
 
+A size change is drawn as a scale, which also stretches corners and shadows. Set
+`border-radius` in pixels and `box-shadow` through `style`, `initial` or
+`animate`, and they keep their shape. The ones in a stylesheet stretch until the
+element settles.
+
 An element is re-measured after a DOM change that can move it. These count:
 adding or removing nodes, changing text, and changing `class`, `hidden`, a
 `data-*` attribute or the inline `style` of the element, an ancestor or a

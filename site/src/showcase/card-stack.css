@@ -1,0 +1,17 @@
+.deck {
+  position: relative;
+  isolation: isolate;
+  width: 13rem;
+  height: 17rem;
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.deck-card {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  border-radius: 20px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+  cursor: grab;
+}
