@@ -278,7 +278,7 @@ a.button {
 @media (min-width: 1200px) {
   .showcase {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
   }
   .showcase .code-panel {
     height: 30rem;
@@ -292,7 +292,7 @@ a.button {
   /* The controls stand beside the code, which needs the width more. */
   .demo:has(> .controls) {
     display: grid;
-    grid-template-columns: 17rem minmax(0, 1fr);
+    grid-template-columns: 14rem minmax(0, 1fr);
   }
   .demo:has(> .controls) > :not(.controls, .code-panel) {
     grid-column: 1 / -1;

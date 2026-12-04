@@ -32,13 +32,13 @@ Read the basics in order. Every later page builds only on the pages before it.
 14. [createMotion and custom components](create-motion.md): animate an element
     you render yourself.
 
-## Examples
+## Project
 
-15. [Showcase](showcase.md): complete components to copy, each with its code.
-16. [Compare with motion/react](compare.md): larger examples side by side, a
+15. [Compare with motion/react](compare.md): larger examples side by side, a
     benchmark, and what differs in the code.
-
-## Background
-
-17. [Architecture](architecture.md): how a prop becomes an animation, and what
+16. [Architecture](architecture.md): how a prop becomes an animation, and what
     runs off the main thread.
+17. [Contributing](../.github/contributing.md): run the checks, add a demo and
+    write a test.
+
+The [showcase](showcase.md) has complete components to copy, each with its code.
