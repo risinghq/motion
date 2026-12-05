@@ -7,11 +7,13 @@ import { transitionControls, transitionOf } from "../playground/params";
 import { valueDefaults, type ValueParams } from "./animate-value.config";
 
 function Value(props: DemoProps<ValueParams>) {
-  const { p } = props;
   const [, animate] = createAnimate();
   const [value, setValue] = createSignal(0);
   onSettled(() => {
-    void animate(0, p.to, { ...transitionOf(p), onUpdate: setValue });
+    void animate(0, props.p.to, {
+      ...transitionOf(props.p),
+      onUpdate: setValue,
+    });
   });
   return (
     <div class="cluster">
@@ -19,7 +21,9 @@ function Value(props: DemoProps<ValueParams>) {
         {Math.round(value())}
       </output>
       <div class="value-bar">
-        <div style={{ transform: `scaleX(${Math.min(1, value() / p.to)})` }} />
+        <div
+          style={{ transform: `scaleX(${Math.min(1, value() / props.p.to)})` }}
+        />
       </div>
     </div>
   );

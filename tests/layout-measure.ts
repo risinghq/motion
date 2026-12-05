@@ -30,7 +30,10 @@ export function projectedBox(element: HTMLElement): Box {
   const { left, top, width, height } = element.getBoundingClientRect();
   const transform = element.style.transform;
 
-  const translate = /translate3d\((-?[\d.]+)px, (-?[\d.]+)px/.exec(transform);
+  // Motion writes `translate(x)` when y is 0, else `translate(x, y)`.
+  const translate = /translate\((-?[\d.]+)px(?:, (-?[\d.]+)px)?\)/.exec(
+    transform,
+  );
   const scale = /scale\((-?[\d.]+), (-?[\d.]+)\)/.exec(transform);
   const origin = /(-?[\d.]+)% (-?[\d.]+)%/.exec(element.style.transformOrigin);
 
@@ -38,7 +41,7 @@ export function projectedBox(element: HTMLElement): Box {
     ? [Number(scale[1]), Number(scale[2])]
     : [1, 1];
   const [shiftX, shiftY] = translate
-    ? [Number(translate[1]), Number(translate[2])]
+    ? [Number(translate[1]), Number(translate[2] ?? 0)]
     : [0, 0];
   const [originX, originY] = origin
     ? [Number(origin[1]) / 100, Number(origin[2]) / 100]

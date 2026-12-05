@@ -1,4 +1,5 @@
 import { arc, motion } from "@risinghq/solid-motion";
+import { createMemo } from "solid-js";
 
 import { defineDemo, type DemoProps } from "../playground/demo";
 import {
@@ -11,16 +12,19 @@ import {
 import { arcOptions, pathDefaults, rise, type PathParams } from "./path.config";
 
 function Path(props: DemoProps<PathParams>) {
-  const { p } = props;
-  const path = arc(arcOptions(p));
+  const path = createMemo(() => arc(arcOptions(props.p)));
   return (
     <div class="runway">
       <motion.div
         class="box small"
         data-probe
         initial={{ x: 0, y: 0 }}
-        animate={{ x: p.distance, y: -rise }}
-        transition={{ duration: p.duration, ease: "easeInOut", path }}
+        animate={{ x: props.p.distance, y: -rise }}
+        transition={{
+          duration: props.p.duration,
+          ease: "easeInOut",
+          path: path(),
+        }}
       />
     </div>
   );

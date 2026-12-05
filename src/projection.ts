@@ -3,7 +3,6 @@ import {
   buildHTMLStyles,
   frame,
   measureViewportBox,
-  renderHTML,
   scaleCorrectors,
   type MotionValue,
   type HTMLRenderState,
@@ -21,6 +20,7 @@ import {
   invalidateLayout,
 } from "./layout-updates";
 import { toMotionName } from "./motion-values";
+import { renderHTML } from "./render-html";
 import type { TransformTemplate } from "./types";
 import type { TemplateSource } from "./values";
 
@@ -113,6 +113,12 @@ export interface Projection {
   dispose(): void;
 }
 
+/**
+ * The node's flush hook, which its declared type leaves out. motion-dom's own
+ * visual element calls it before each write to the element.
+ */
+type FlushingNode = IProjectionNode & { prepareFlush(host: object): void };
+
 /** Adapts an HTML projection node to the small host surface Solid provides. */
 export function createProjection(
   element: HTMLElement,
@@ -154,6 +160,9 @@ export function createProjection(
   };
 
   const render = () => {
+    // Every key is written on each paint, so the node must forget what it
+    // last wrote, or it skips projection styles the base write replaced.
+    (node as FlushingNode | undefined)?.prepareFlush(host);
     buildHTMLStyles(renderState, latestValues);
     // Passing the node lets projection compose its transform over the base style.
     renderHTML(element, renderState, toMotionStyle(options.style()), node);
@@ -161,6 +170,11 @@ export function createProjection(
 
   const host = {
     current: element,
+    options: {},
+    // Read by `prepareFlush`: this host writes every key on each paint.
+    isAllPending: true,
+    numPending: 0,
+    isProjectionPending: false,
     latestValues,
     props: {},
     renderState,
@@ -195,6 +209,10 @@ export function createProjection(
     },
     measureViewportBox: () => measureViewportBox(element),
     scheduleRender: () => {
+      frame.render(render);
+    },
+    // The frame loop runs a callback once per frame however often it is queued.
+    requestFlush: () => {
       frame.render(render);
     },
     render,
