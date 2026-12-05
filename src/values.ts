@@ -8,7 +8,6 @@ import {
   isHTMLElement,
   measureViewportBox,
   readTransformValue,
-  renderHTML,
   styleEffect,
   svgEffect,
   transformProps,
@@ -27,6 +26,7 @@ import {
   type LayoutTiming,
   type Projection,
 } from "./projection";
+import { renderHTML } from "./render-html";
 import { attributeName } from "./svg";
 import type { TransformTemplate } from "./types";
 
