@@ -1,7 +1,7 @@
 @risinghq/solid-motion 0.0.5 is out.
 
-It moves to motion-dom 15. Layout animations now write `translate()` instead
-of `translate3d()`, and an element gets `will-change: transform` only while its
+It moves to motion-dom 15. Layout animations now write `translate()` instead of
+`translate3d()`, and an element gets `will-change: transform` only while its
 layout animation runs. A test that reads an element's inline `transform` during
 a layout animation may need the new form.
 
