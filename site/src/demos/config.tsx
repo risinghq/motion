@@ -6,9 +6,11 @@ import { transitionControls, transitionOf } from "../playground/params";
 import { configDefaults, moveTarget, type ConfigParams } from "./config.config";
 
 function Config(props: DemoProps<ConfigParams>) {
-  const { p } = props;
   return (
-    <MotionConfig transition={transitionOf(p)} skipAnimations={p.skip}>
+    <MotionConfig
+      transition={transitionOf(props.p)}
+      skipAnimations={props.p.skip}
+    >
       <div class="duo">
         <motion.div
           class="box small"
