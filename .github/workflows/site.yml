@@ -40,7 +40,7 @@ jobs:
 
       # The org secrets reach this public repository. A pull request only
       # builds, so a change that breaks the site fails before it merges.
-      - name: Deploy to solid-motion.rising.sh
+      - name: Deploy to opensource.rising.sh/solid-motion
         if: ${{ github.event_name != 'pull_request' }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
